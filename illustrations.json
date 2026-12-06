@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "categories": [
+        "wordplay"
+      ],
+      "image": "/uploads/1000083012.png"
+    },
+    {
       "image": "/comic-01.webp",
       "categories": [
         "politics"
@@ -282,14 +288,14 @@
       "title": ""
     },
     {
-      "image": "/comic-40.webp",
+      "image": "/comic-41.webp",
       "categories": [
         "society"
       ],
       "title": ""
     },
     {
-      "image": "/comic-41.webp",
+      "image": "/comic-40.webp",
       "categories": [
         "society"
       ],
