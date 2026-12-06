@@ -1,0 +1,89 @@
+# Chitrana admin (Decap CMS)
+backend:
+  name: github
+  repo: vsrteja/chitrana
+  branch: main
+  site_domain: chitrana.netlify.app
+  commit_messages:
+    update: "Update {{collection}}"
+
+site_url: https://chitrana.netlify.app
+display_url: https://chitrana.netlify.app
+media_folder: images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: illustrations
+    label: "Illustrations"
+    files:
+      - name: illustrations
+        label: "Comics (Politics, Satire, Society, Wordplay)"
+        file: data/illustrations.json
+        fields:
+          - label: "Comics"
+            name: items
+            widget: list
+            label_singular: "comic"
+            add_to_top: true
+            summary: "{{fields.categories}}  {{fields.title}}"
+            fields:
+              - {label: "Image", name: image, widget: image, choose_url: false}
+              - {label: "Category (pick one or more)", name: categories, widget: select, multiple: true, min: 1, options: [{label: "Politics · రాజకీయం", value: politics}, {label: "Satire · వ్యంగ్యం", value: satire}, {label: "Society · సమాజం", value: society}, {label: "Wordplay · పదకేళి", value: wordplay}]}
+              - {label: "Title or caption (optional)", name: title, widget: string, required: false}
+
+  - name: covers
+    label: "Covers"
+    files:
+      - name: covers
+        label: "Monthly covers"
+        file: data/covers.json
+        fields:
+          - label: "Covers"
+            name: items
+            widget: list
+            label_singular: "cover"
+            summary: "{{fields.title}}"
+            fields:
+              - {label: "Image", name: image, widget: image, choose_url: false}
+              - {label: "Title (optional)", name: title, widget: string, required: false}
+
+  - name: pages
+    label: "Page text"
+    files:
+      - name: about
+        label: "About"
+        file: data/about.json
+        fields:
+          - {label: "Photo", name: photo, widget: image, choose_url: false}
+          - {label: "First line (big text)", name: lead, widget: text}
+          - label: "Paragraphs"
+            name: paragraphs
+            widget: list
+            label_singular: "paragraph"
+            fields:
+              - {label: "Paragraph", name: text, widget: text}
+          - {label: "Tags", name: tags, widget: list, label_singular: "tag"}
+      - name: anatomy
+        label: "Anatomy of Chitrana"
+        file: data/anatomy.json
+        fields:
+          - {label: "Text", name: intro, widget: text}
+      - name: works
+        label: "Works (Projects and collaborations)"
+        file: data/works.json
+        fields:
+          - {label: "Line beside the heading", name: intro, widget: text}
+          - label: "Categories"
+            name: categories
+            widget: list
+            label_singular: "category"
+            summary: "{{fields.name}}"
+            fields:
+              - {label: "Name", name: name, widget: string}
+          - label: "Paragraphs"
+            name: paragraphs
+            widget: list
+            label_singular: "paragraph"
+            fields:
+              - {label: "Paragraph", name: text, widget: text}
+          - {label: "Last line (above the button)", name: ask, widget: string}
