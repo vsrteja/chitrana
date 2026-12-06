@@ -585,7 +585,7 @@ function chitranaInit() {
 <script>
 (function () {
   var host = location.hostname;
-  var cdn = location.protocol === 'https:' && !/claude|localhost|127\.0\.0\.1/.test(host);
+  var cdn = false; /* image CDN not used on this host */
   function rel(p) { return String(p || '').replace(/^\/+/, ''); }
   function pic(p, w) { return cdn ? '/.netlify/images?url=' + encodeURIComponent('/' + rel(p)) + '&w=' + w + '&q=82' : rel(p); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

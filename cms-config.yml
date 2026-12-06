@@ -3,12 +3,9 @@ backend:
   name: github
   repo: vsrteja/chitrana
   branch: main
-  site_domain: chitrana.netlify.app
   commit_messages:
     update: "Update {{collection}}"
 
-site_url: https://chitrana.netlify.app
-display_url: https://chitrana.netlify.app
 media_folder: uploads
 public_folder: /uploads
 
