@@ -323,6 +323,8 @@ footer .wrap { padding-block: 80px 36px; }
 .hero .wrap { position: relative; }
 .hang { position: absolute; top: 0; right: -40px; width: min(580px, 50%); aspect-ratio: 3 / 1; container-type: inline-size; }
 .hang svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #8a7650; stroke-width: 2; filter: drop-shadow(4px 8px 3px rgba(34,29,16,.28)); }
+.swing img { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.swing img:active { cursor: grabbing; }
 .peg { position: absolute; width: 13%; margin-left: -6.5%; }
 .swing { position: relative; transform-origin: 50% 0; transform: rotate(var(--r)); padding-top: 1.2cqw; }
 .swing::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -2cqw; width: 1.8cqw; height: 6cqw; margin-left: -.9cqw; border-radius: 2px; background: linear-gradient(90deg, #e8b268, #c78a3c); box-shadow: 2px 3px 3px rgba(34,29,16,.35); }
@@ -658,22 +660,90 @@ function chitranaInit() {
 })();
 </script>
 <script>
+/* clothes-line physics: the string bends where you pull it, then bounces; pictures sway with it */
 (function () {
   var box = document.getElementById('hang');
   if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var busy = false;
-  box.addEventListener('pointerover', function () {
-    if (busy) return;
-    busy = true;
-    box.querySelectorAll('.swing').forEach(function (el, i) {
-      var rest = parseFloat(el.parentNode.style.getPropertyValue('--r')), frames = [];
-      for (var n = 0; n <= 80; n++) {
-        var t = n / 20, fade = Math.pow(1 - t / 4, 2);
-        frames.push({ transform: 'rotate(' + (rest + 11 * fade * Math.sin(t * 5.2) * (i % 2 ? .85 : 1)) + 'deg)' });
-      }
-      var a = el.animate(frames, { duration: 4000, delay: i * 40 });
-      if (i === 5) a.onfinish = function () { busy = false; };
+  var path = box.querySelector('path');
+  function curve(t) {
+    var u = 1 - t;
+    return [-10*u*u*u + 120*u*u*t + 1680*u*t*t + 610*t*t*t, -40*u*u*u + 450*u*u*t + 450*u*t*t - 40*t*t*t];
+  }
+  var rest = [], i;
+  for (i = 0; i <= 120; i++) rest.push(curve(i / 120));
+  var X0 = rest[0][0], SPAN = rest[120][0] - X0;
+  var modes = [1, 2, 3, 4].map(function (n) { return { n: n, q: 0, v: 0, w: 2 * Math.PI * (.55 + .75 * n), d: .7 + .35 * n }; });
+  var pegs = [].map.call(box.querySelectorAll('.peg'), function (el) {
+    var x = parseFloat(el.style.left) * 6;
+    return { el: el, card: el.firstElementChild, s: (x - X0) / SPAN, r: parseFloat(el.style.getPropertyValue('--r')), a: 0, v: 0 };
+  });
+  function bend(s) { return modes.reduce(function (y, m) { return y + m.q * Math.sin(m.n * Math.PI * s); }, 0); }
+
+  var drag = null, last = 0, running = false;
+  function draw() {
+    var k = box.clientHeight / 200;
+    path.setAttribute('d', 'M' + rest.map(function (p) {
+      return p[0].toFixed(1) + ' ' + (p[1] + bend((p[0] - X0) / SPAN)).toFixed(1);
+    }).join('L'));
+    pegs.forEach(function (p) {
+      var tilt = (bend(p.s + .03) - bend(p.s - .03)) / (.06 * SPAN) * 25;
+      p.el.style.transform = 'translateY(' + bend(p.s) * k + 'px)';
+      p.card.style.transform = 'rotate(' + (p.r + p.a + tilt) + 'deg)';
     });
+  }
+  function step(now) {
+    var dt = Math.min((now - last) / 1000, .033), moving = !!drag;
+    last = now;
+    for (var j = 0; j < 4; j++) {
+      var h = dt / 4;
+      if (!drag) modes.forEach(function (m) { m.v += (-m.w * m.w * m.q - 2 * m.d * m.v) * h; m.q += m.v * h; });
+      pegs.forEach(function (p, n) {
+        if (drag && drag.p === p) return;
+        var push = modes.reduce(function (t, m) { return t + m.v * Math.sin(m.n * Math.PI * p.s); }, 0);
+        p.v += (-30 * p.a - 1.9 * p.v + push * (n % 2 ? .9 : -.9)) * h;
+        p.a += p.v * h;
+      });
+    }
+    modes.forEach(function (m) { if (Math.abs(m.q) > .15 || Math.abs(m.v) > 1.5) moving = true; });
+    pegs.forEach(function (p) { if (Math.abs(p.a) > .15 || Math.abs(p.v) > .8) moving = true; });
+    if (!moving) { modes.concat(pegs).forEach(function (o) { o.v = 0; if ('q' in o) o.q = 0; else o.a = 0; }); }
+    draw();
+    if (moving) requestAnimationFrame(step); else running = false;
+  }
+  function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+
+  pegs.forEach(function (p) {
+    var c = p.card;
+    c.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      c.setPointerCapture(e.pointerId);
+      drag = { p: p, x: e.clientX, y: e.clientY, y0: bend(p.s) };
+      p.v = 0;
+      wake();
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (!drag || drag.p !== p) return;
+      var k = box.clientHeight / 200, s = p.s;
+      var pull = Math.max(-55, Math.min(80, drag.y0 + (e.clientY - drag.y) / k));
+      /* shape of a string pulled at one point */
+      modes.forEach(function (m) {
+        m.q = 2 * pull * Math.sin(m.n * Math.PI * s) / (m.n * m.n * Math.PI * Math.PI * s * (1 - s));
+        m.v = 0;
+      });
+      var fix = pull / (bend(s) || 1);
+      if (pull) modes.forEach(function (m) { m.q *= fix; });
+      p.a = Math.max(-30, Math.min(30, -(e.clientX - drag.x) / 3));
+    });
+    function release() { if (drag && drag.p === p) { drag = null; wake(); } }
+    c.addEventListener('pointerup', release);
+    c.addEventListener('pointercancel', release);
+    c.addEventListener('lostpointercapture', release);
+  });
+  /* just moving the cursor over the pictures still makes them swing */
+  box.addEventListener('pointerover', function (e) {
+    if (running || e.pointerType !== 'mouse') return;
+    pegs.forEach(function (p, n) { p.v = n % 2 ? 40 : 52; });
+    wake();
   });
 })();
 </script>
