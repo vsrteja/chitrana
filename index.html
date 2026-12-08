@@ -375,6 +375,12 @@ section:not(.hero) h2 .te, footer h2 .te { color: var(--ink); }
 /* calligraphy first letters */
 section:not(.hero) h2, footer h2, .patron-text h2 { line-height: 1.35; margin-top: 24px; }
 h2 .jc.cap, .kicker .jc.cap { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.65em; line-height: .6; letter-spacing: 0; -webkit-text-stroke: .022em currentColor; }
+/* every heading on one line */
+.foot-top h2 .te { margin-top: .3em; }
+.sec-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.foot-top { grid-template-columns: minmax(0, 1fr); }
+.sec-head h2, .patron-text h2, .foot-top h2 { white-space: nowrap; text-wrap: nowrap; }
+.foot-top h2 { font-family: 'Marcellus', Georgia, serif; font-weight: 400; letter-spacing: 0; -webkit-text-stroke: .012em currentColor; }
 </style>
 
 
@@ -888,6 +894,8 @@ function chitranaInit() {
 <script>
 /* jelly headings: letters swell and wobble where you point or touch */
 (function () {
+  /* only these words get a calligraphy first letter */
+  var CAPS = ['Teja', 'Anatomy', 'Chitrana', 'The', 'work', 'Every', 'Take', 'comic', 'home', 'Projects', 'collaborations', 'Become', 'Patron', 'Let\u2019s', "Let's"];
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var heads = [].filter.call(document.querySelectorAll('h2, .kicker'), function (el) { return !el.closest('.hero, dialog'); });
   function span(cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e; }
@@ -904,7 +912,7 @@ function chitranaInit() {
         if (!word) return;
         if (/^\s+$/.test(word)) { out.appendChild(document.createTextNode(' ')); return; }
         var w = span('jl', '');
-        Array.from(word).forEach(function (ch, i) { var c = span(i === 0 && /[A-Za-z]/.test(ch) ? 'jc cap' : 'jc', ch); letters.push(c); w.appendChild(c); });
+        Array.from(word).forEach(function (ch, i) { var c = span(i === 0 && node.closest('h2') && CAPS.indexOf(word.replace(/[.,!]+$/, '')) > -1 ? 'jc cap' : 'jc', ch); letters.push(c); w.appendChild(c); });
         out.appendChild(w);
       });
       node.replaceChild(out, n);
@@ -963,6 +971,25 @@ function chitranaInit() {
     el.addEventListener('touchmove', function (e) { move(e.touches[0]); }, { passive: true });
     el.addEventListener('touchend', leave);
   });
+})();
+</script>
+<script>
+/* shrink a heading just enough to stay on one line */
+(function () {
+  var heads = document.querySelectorAll('.sec-head h2, .patron-text h2, .foot-top h2');
+  function fit() {
+    heads.forEach(function (h) {
+      h.style.fontSize = '';
+      var room = h.parentNode.clientWidth;
+      for (var i = 0; i < 3 && h.scrollWidth > room; i++) {
+        h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * room / h.scrollWidth * .98) + 'px';
+      }
+    });
+  }
+  fit();
+  addEventListener('resize', fit);
+  addEventListener('load', fit);
+  if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener('loadingdone', fit); }
 })();
 </script>
 
