@@ -333,6 +333,10 @@ footer .wrap { padding-block: 80px 36px; }
   .hang { position: relative; right: auto; width: 100%; margin-bottom: 24px; }
   .hero .wrap { padding-top: 0; }
 }
+/* signature tilts in 3D toward the cursor */
+.hero h1 { transition: transform .35s ease-out, filter .35s ease-out; will-change: transform; touch-action: pan-y; }
+.hero h1 { width: 100%; max-width: 760px; }
+.hero h1 .sig { width: 100%; }
 </style>
 
 
@@ -745,6 +749,23 @@ function chitranaInit() {
     pegs.forEach(function (p, n) { p.v = n % 2 ? 40 : 52; });
     wake();
   });
+})();
+</script>
+<script>
+/* 3D tilt for the name */
+(function () {
+  var name = document.querySelector('.hero h1');
+  if (!name || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  name.addEventListener('pointermove', function (e) {
+    var b = name.getBoundingClientRect();
+    var x = Math.max(-.5, Math.min(.5, (e.clientX - b.left) / b.width - .5));
+    var y = Math.max(-.5, Math.min(.5, (e.clientY - b.top) / b.height - .5));
+    name.style.transform = 'perspective(900px) rotateX(' + (-y * 18) + 'deg) rotateY(' + (x * 18) + 'deg) scale(1.05)';
+    name.style.filter = 'drop-shadow(' + (-x * 16) + 'px ' + (10 - y * 12) + 'px 8px rgba(34,29,16,.22))';
+  });
+  function back() { name.style.transform = ''; name.style.filter = ''; }
+  name.addEventListener('pointerleave', back);
+  name.addEventListener('pointercancel', back);
 })();
 </script>
 
