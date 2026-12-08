@@ -319,6 +319,18 @@ footer .wrap { padding-block: 80px 36px; }
   .work p { grid-column: 1 / -1; }
 }
 
+/* hanging chitranas */
+.hero .wrap { position: relative; }
+.hang { position: absolute; top: 0; right: -40px; width: min(580px, 50%); aspect-ratio: 3 / 1; container-type: inline-size; }
+.hang svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #8a7650; stroke-width: 2; filter: drop-shadow(4px 8px 3px rgba(34,29,16,.28)); }
+.peg { position: absolute; width: 13%; margin-left: -6.5%; }
+.swing { position: relative; transform-origin: 50% 0; transform: rotate(var(--r)); padding-top: 1.2cqw; }
+.swing::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -2cqw; width: 1.8cqw; height: 6cqw; margin-left: -.9cqw; border-radius: 2px; background: linear-gradient(90deg, #e8b268, #c78a3c); box-shadow: 2px 3px 3px rgba(34,29,16,.35); }
+.swing img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #fff; border: solid #fff; border-width: .8cqw .8cqw 2.4cqw; box-sizing: content-box; margin-left: -.8cqw; box-shadow: 9px 13px 11px rgba(34,29,16,.38); }
+@media (max-width: 1000px) {
+  .hang { position: relative; right: auto; width: 100%; margin-bottom: 24px; }
+  .hero .wrap { padding-top: 0; }
+}
 </style>
 
 
@@ -353,6 +365,16 @@ footer .wrap { padding-block: 80px 36px; }
 <main>
   <section class="hero" id="home">
     <div class="wrap">
+<div class="hang" id="hang">
+<svg viewBox="0 0 600 200" aria-hidden="true"><path d="M-10 -40C40 150 560 150 610 -40"/></svg>
+<div class="peg" style="left:11.33%;top:25.34%;--r:-4deg"><div class="swing"><img src="hang-1.webp" alt="April cover"></div></div>
+<div class="peg" style="left:26.67%;top:43.11%;--r:3deg"><div class="swing"><img src="hang-2.webp" alt="Political life game drawing"></div></div>
+<div class="peg" style="left:42.17%;top:50.39%;--r:-2deg"><div class="swing"><img src="hang-3.webp" alt="June cover"></div></div>
+<div class="peg" style="left:57.83%;top:50.39%;--r:2deg"><div class="swing"><img src="hang-4.webp" alt="Democracy drawing"></div></div>
+<div class="peg" style="left:73.33%;top:43.11%;--r:-3deg"><div class="swing"><img src="hang-5.webp" alt="November cover"></div></div>
+<div class="peg" style="left:88.67%;top:25.34%;--r:4deg"><div class="swing"><img src="hang-6.webp" alt="Education system drawing"></div></div>
+</div>
+
       <div>
         <div class="kicker">Telugu comics &amp; illustrations · by Teja</div>
         <h1><svg class="sig" viewBox="0 0 1100 426" role="img" aria-label="తేజ చిత్రణ — Teja Chitrana"><defs><mask id="sigWrite" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1220" height="560"><path class="sig-pen" d="M-30 -40 L-14 470 L2 -40 L18 470 L34 -40 L50 470 L66 -40 L82 470 L98 -40 L114 470 L130 -40 L146 470 L162 -40 L178 470 L194 -40 L210 470 L226 -40 L242 470 L258 -40 L274 470 L290 -40 L306 470 L322 -40 L338 470 L354 -40 L370 470 L386 -40 L402 470 L418 -40 L434 470 L450 -40 L466 470 L482 -40 L498 470 L514 -40 L530 470 L546 -40 L562 470 L578 -40 L594 470 L610 -40 L626 470 L642 -40 L658 470 L674 -40 L690 470 L706 -40 L722 470 L738 -40 L754 470 L770 -40 L786 470 L802 -40 L818 470 L834 -40 L850 470 L866 -40 L882 470 L898 -40 L914 470 L930 -40 L946 470 L962 -40 L978 470 L994 -40 L1010 470 L1026 -40 L1042 470 L1058 -40 L1074 470 L1090 -40 L1106 470 L1122 -40 L1138 470" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="signature.webp" width="1100" height="426" mask="url(#sigWrite)"/></svg></h1>
@@ -635,6 +657,27 @@ function chitranaInit() {
   });
 })();
 </script>
+<script>
+(function () {
+  var box = document.getElementById('hang');
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var busy = false;
+  box.addEventListener('pointerover', function () {
+    if (busy) return;
+    busy = true;
+    box.querySelectorAll('.swing').forEach(function (el, i) {
+      var rest = parseFloat(el.parentNode.style.getPropertyValue('--r')), frames = [];
+      for (var n = 0; n <= 80; n++) {
+        var t = n / 20, fade = Math.pow(1 - t / 4, 2);
+        frames.push({ transform: 'rotate(' + (rest + 11 * fade * Math.sin(t * 5.2) * (i % 2 ? .85 : 1)) + 'deg)' });
+      }
+      var a = el.animate(frames, { duration: 4000, delay: i * 40 });
+      if (i === 5) a.onfinish = function () { busy = false; };
+    });
+  });
+})();
+</script>
+
 
 </body>
 </html>
