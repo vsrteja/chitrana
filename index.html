@@ -392,6 +392,16 @@ h2 .jc.cap, .kicker .jc.cap { font-family: 'Great Vibes', cursive; font-weight: 
   .foot-top { grid-template-columns: minmax(0, 1fr); }
   .foot-top .dozing { grid-column: 1; grid-row: 3; justify-self: center; width: min(80%, 300px); }
 }
+/* boxes on the left, framed drawing on the right, filling the width evenly */
+.foot-top { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); column-gap: 45px; }
+.foot-top .contacts { max-width: none; gap: 20px; }
+.foot-top .contact { padding: 28px 26px; }
+.foot-top .dozing { justify-self: end; width: 100%; max-width: 440px; }
+@media (max-width: 760px) {
+  .foot-top { grid-template-columns: minmax(0, 1fr); }
+  .foot-top .contact { padding: 16px 18px; }
+  .foot-top .dozing { justify-self: center; width: 100%; max-width: 380px; }
+}
 </style>
 
 
@@ -562,7 +572,7 @@ h2 .jc.cap, .kicker .jc.cap { font-family: 'Great Vibes', cursive; font-weight: 
   <div class="wrap">
     <div class="foot-top">
       <h2>Let's make a story together. <span class="te">కలుద్దాం</span></h2>
-      <img class="dozing" src="sleeping-woman.webp" width="852" height="900" loading="lazy" alt="Drawing of a woman dozing with a smile beside a table">
+      <img class="dozing" src="woman-line.webp" width="983" height="1100" loading="lazy" alt="Drawing of a woman dozing with a smile beside a table">
       <div class="contacts">
         <div class="contact">
           <div><small>Instagram</small><a class="val" href="https://www.instagram.com/thetelugupunology/" target="_blank" rel="noopener">@thetelugupunology</a></div>
