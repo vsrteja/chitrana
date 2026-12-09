@@ -705,7 +705,7 @@ function chitranaInit() {
     var a = list[cur], img = a.querySelector('img');
     stopVid();
     var vsrc = a.dataset.video || '';
-    lbVid.hidden = !vsrc; lbImg.hidden = !!vsrc;
+    lbVid.hidden = !vsrc; lbImg.hidden = !!vsrc; lbVid.style.display = vsrc ? 'flex' : 'none'; lbImg.style.display = vsrc ? 'none' : '';
     if (vsrc) { lbVideo.poster = img.dataset.raw || img.src; lbVideo.src = vsrc; lbPlay.classList.remove('on'); }
     else { lbImg.dataset.raw = img.dataset.raw || ''; lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt; }
     var tag = a.querySelector('.tag'), tt = a.dataset.title || ''; lbTitle.textContent = tt || (tag ? tag.textContent : 'Cover'); lbDesc.textContent = tt && tag ? tag.textContent : '';
