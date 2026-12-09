@@ -454,19 +454,33 @@ nav.menu a:active, nav.menu button.drop:active { transform: none; scale: .94; }
 @media (prefers-reduced-motion: reduce) { .wob { animation: none; } }
 
 /* other drawings: videos + yellow play button, and the Bag button */
-.vplay { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #ffd21f; box-shadow: inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(150,100,0,.3), 0 4px 10px rgba(61,50,43,.35); cursor: pointer; display: block; }
-.vplay::before { content: ""; position: absolute; left: 18px; top: 14px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--ink); }
-.vplay.on::before { left: 15px; top: 15px; width: 6px; height: 16px; border: 0; background: var(--ink); box-shadow: 10px 0 0 var(--ink); }
-.vplay.big { width: 56px; height: 56px; bottom: 16px; }
-.vplay.big::before { left: 22px; top: 17px; border-width: 11px 0 11px 18px; }
-.vplay.big.on::before { left: 18px; top: 18px; width: 7px; height: 20px; border: 0; box-shadow: 12px 0 0 var(--ink); }
-.lb-vid { position: relative; background: #000; display: flex; justify-content: center; max-height: calc(92vh - 84px); }
-.lb-vid video { max-width: 100%; max-height: calc(92vh - 84px); width: auto; display: block; background: #000; }
 nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
 .bag-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; color: var(--ink); text-decoration: none; font-weight: 600; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.18)); box-shadow: inset 0 1.5px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(61,50,43,.18), 0 2px 6px rgba(61,50,43,.2); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .bag-btn svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 
-.lb-vid[hidden], .lb-inner img[hidden] { display: none !important; }
+
+/* the wheel of drawings: a disc on the floor, pictures standing on its edge */
+.gallery.wheel { display: block; position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; outline: none; }
+.gallery.wheel.grab { cursor: grabbing; }
+.w-stage { position: absolute; left: 50%; top: 0; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-12deg); }
+.w-disc, .w-shadow { position: absolute; border-radius: 50%; pointer-events: none; }
+.w-disc { box-sizing: border-box; border: 1.5px solid rgba(61,50,43,.7); background: repeating-conic-gradient(from 0deg, rgba(61,50,43,.55) 0 .55deg, transparent .55deg 16.3636deg), radial-gradient(circle closest-side, #fffdf6 0 55%, #f3ead2 100%); box-shadow: inset 0 0 0 11px #fffaf0, inset 0 0 0 12.5px rgba(61,50,43,.4); }
+.w-disc.side { background: #d9cfb5; box-shadow: none; }
+.w-shadow { background: radial-gradient(circle closest-side, rgba(61,50,43,.55), rgba(61,50,43,.28) 55%, transparent 100%); filter: blur(9px); }
+.gallery.wheel .art { position: absolute; margin: 0; transition: none; transform-style: preserve-3d; will-change: transform; }
+.gallery.wheel .art:nth-child(n), .gallery.wheel .art:hover, .gallery.wheel .art:focus-within { --x: 0px; --y: 0px; --t: 0deg; }
+.gallery.wheel .art-btn { width: 100%; cursor: pointer; backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: var(--o, 1); }
+.gallery.wheel .art::after { content: ""; position: absolute; inset: 0; background: #fffdf4; border-radius: 3px; box-shadow: 0 2px 4px rgba(34,29,16,.2); transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: var(--o, 1); }
+.gallery.wheel .art::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -20px; height: 40px; background: radial-gradient(ellipse closest-side, rgba(61,50,43,.4), transparent); transform: rotateX(90deg); opacity: var(--o, 1); pointer-events: none; }
+.gallery.wheel .art-btn img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+.gallery.wheel .art .tag { display: none; }
+.gallery.wheel .art.mid .tag { display: block; }
+.gallery.wheel .art.mid .art-btn { cursor: zoom-in; }
+.wheel-cap { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 6px; }
+.wheel-cap .spin-word { font-family: var(--f-display); font-size: 1.25rem; color: var(--ink); min-width: 9ch; text-align: center; }
+.wheel-cap .spin-word .te { margin-left: 6px; }
+.wheel-cap button { font: 700 1rem var(--f-body); width: 42px; height: 42px; border-radius: 50%; border: 0; color: var(--ink); cursor: pointer; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.25)); box-shadow: inset 0 1.5px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(61,50,43,.18), 0 2px 6px rgba(61,50,43,.25); }
+.wheel-cap button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
 </style>
 
 
@@ -487,7 +501,6 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
             <li><a href="#satire" data-cat="satire">Satire <span class="te">వ్యంగ్యం</span></a></li>
             <li><a href="#society" data-cat="society">Society <span class="te">సమాజం</span></a></li>
             <li><a href="#wordplay" data-cat="wordplay">Wordplay <span class="te">పదకేళి</span></a></li>
-            <li><a href="#other" data-cat="other">Other drawings</a></li>
           </ul>
         </li>
         <li><a href="#covers">Covers</a></li>
@@ -551,7 +564,7 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
     <div class="wrap">
       <div class="sec-head">
         <div><div class="kicker">Portfolio</div><h2>The work</h2></div>
-        <p>Browse by theme. Tap any drawing to see it full size.</p>
+        <p>Spin the wheel to browse. Tap the drawing in the middle to see it full size.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter illustrations">
         <button type="button" data-cat="all" aria-pressed="true">All</button>
@@ -559,13 +572,13 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
         <button type="button" data-cat="satire" aria-pressed="false">Satire <span class="te">వ్యంగ్యం</span></button>
         <button type="button" data-cat="society" aria-pressed="false">Society <span class="te">సమాజం</span></button>
         <button type="button" data-cat="wordplay" aria-pressed="false">Wordplay <span class="te">పదకేళి</span></button>
-        <button type="button" data-cat="other" aria-pressed="false">Other drawings</button>
       </div>
-      <div class="gallery" id="gallery"></div>
+      <div class="gallery" id="gallery" tabindex="0" aria-label="Wheel of drawings. Drag or use the arrow keys to spin."></div>
+      <div class="wheel-cap"><button type="button" id="wPrev" aria-label="Previous drawing">&larr;</button><span class="spin-word">Spin it <span class="te">తిప్పండి</span></span><button type="button" id="wNext" aria-label="Next drawing">&rarr;</button><button type="button" id="wSnd" aria-label="Sound" aria-pressed="true" title="Sound on/off">&#9835;</button></div>
       <p class="empty" id="empty" hidden>New drawings in this category are coming soon. Follow <a href="https://www.instagram.com/thetelugupunology/" target="_blank" rel="noopener">@thetelugupunology</a> to see them first.</p>
       <dialog class="lightbox" id="lightbox" aria-label="Illustration viewer">
         <div class="lb-inner">
-          <img id="lbImg" alt=""><div class="lb-vid" id="lbVid" hidden><video id="lbVideo" playsinline loop preload="none"></video><button type="button" class="vplay big" id="lbPlay" aria-label="Play"></button></div>
+          <img id="lbImg" alt="">
           <div class="lb-bar"><div><strong id="lbTitle"></strong><span id="lbDesc"></span></div>
             <div class="lb-ctrl"><button type="button" id="lbPrev" aria-label="Previous">←</button><span id="lbCount"></span><button type="button" id="lbNext" aria-label="Next">→</button><button type="button" id="lbClose" aria-label="Close">✕</button></div>
           </div>
@@ -674,7 +687,7 @@ function chitranaInit() {
   });
   menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setSub(false); closeMenu(); }); });
 
-  var cats = ['politics', 'satire', 'society', 'wordplay', 'other'];
+  var cats = ['politics', 'satire', 'society', 'wordplay'];
   var btns = document.querySelectorAll('.filters button'), arts = document.querySelectorAll('.art');
   var empty = document.getElementById('empty');
   function filter(cat) {
@@ -682,20 +695,12 @@ function chitranaInit() {
     btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cat === cat); });
     arts.forEach(function (a) { var on = cat === 'all' || a.dataset.cat.split(' ').indexOf(cat) > -1; a.hidden = !on; if (on) shown++; });
     empty.hidden = shown > 0;
+    if (window.wheelRefresh) window.wheelRefresh();
   }
 
   var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg');
   var lbTitle = document.getElementById('lbTitle'), lbDesc = document.getElementById('lbDesc'), lbCount = document.getElementById('lbCount');
   var cur = 0;
-  var lbVid = document.getElementById('lbVid'), lbVideo = document.getElementById('lbVideo'), lbPlay = document.getElementById('lbPlay');
-  function stopVid() { try { lbVideo.pause(); } catch (e) {} lbPlay.classList.remove('on'); }
-  lbPlay.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (lbVideo.paused) { lbVideo.muted = false; var p = lbVideo.play(); if (p && p.catch) p.catch(function () {}); lbPlay.classList.add('on'); lbPlay.setAttribute('aria-label', 'Pause'); }
-    else { lbVideo.pause(); lbPlay.classList.remove('on'); lbPlay.setAttribute('aria-label', 'Play'); }
-  });
-  lbVideo.addEventListener('click', function () { lbPlay.click(); });
-  lb.addEventListener('close', stopVid);
   lbImg.addEventListener('error', function () { if (lbImg.dataset.raw && lbImg.src.indexOf('/.netlify/images') > -1) lbImg.src = lbImg.dataset.raw; });
   var covers = Array.prototype.slice.call(document.querySelectorAll('.cover')), set = null;
   function visible() { return set || Array.prototype.filter.call(arts, function (a) { return !a.hidden; }); }
@@ -703,11 +708,8 @@ function chitranaInit() {
     var list = visible(); if (!list.length) return;
     cur = (i + list.length) % list.length;
     var a = list[cur], img = a.querySelector('img');
-    stopVid();
-    var vsrc = a.dataset.video || '';
-    lbVid.hidden = !vsrc; lbImg.hidden = !!vsrc;
-    if (vsrc) { lbVideo.poster = img.dataset.raw || img.src; lbVideo.src = vsrc; lbPlay.classList.remove('on'); }
-    else { lbImg.dataset.raw = img.dataset.raw || ''; lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt; }
+    if (window.wheelGoto && !set) window.wheelGoto(a);
+    lbImg.dataset.raw = img.dataset.raw || ''; lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt;
     var tag = a.querySelector('.tag'), tt = a.dataset.title || ''; lbTitle.textContent = tt || (tag ? tag.textContent : 'Cover'); lbDesc.textContent = tt && tag ? tag.textContent : '';
     lbCount.textContent = (cur + 1) + ' / ' + list.length;
   }
@@ -766,7 +768,7 @@ function chitranaInit() {
     return '<img src="' + esc(pic(p, w)) + '" data-raw="' + esc(rel(p)) + '" data-full="' + esc(pic(p, 1800)) + '" alt="' + esc(alt) +
       '" loading="lazy" decoding="async" onerror="if(this.dataset.raw&&this.src.indexOf(this.dataset.raw)<0||/netlify\/images/.test(this.src)){this.onerror=null;this.src=this.dataset.raw}">';
   }
-  var LABEL = { politics: 'Politics', satire: 'Satire', society: 'Society', wordplay: 'Wordplay', other: 'Other drawings' };
+  var LABEL = { politics: 'Politics', satire: 'Satire', society: 'Society', wordplay: 'Wordplay' };
   function load(n) { return fetch(n + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
   function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
 
@@ -789,9 +791,9 @@ function chitranaInit() {
         count[cats[0]] = (count[cats[0]] || 0) + 1;
         var label = cats.map(function (k) { return LABEL[k] || k; }).join(' \u00b7 ');
         var alt = c.title || ((LABEL[cats[0]] || cats[0]) + ' cartoon ' + count[cats[0]] + ' by Teja');
-        return '<article class="art" data-cat="' + esc(cats.join(' ')) + '" data-title="' + esc(c.title || '') + '"' + (c.video ? ' data-video="' + esc(rel(c.video)) + '"' : '') + '>' +
+        return '<article class="art" data-cat="' + esc(cats.join(' ')) + '" data-title="' + esc(c.title || '') + '">' +
           '<button type="button" class="art-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(c.image, 800, alt) +
-          '<span class="tag">' + esc(label) + '</span>' + (c.video ? '<span class="vplay" aria-hidden="true"></span>' : '') + '</button>' + (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '</article>';
+          '<span class="tag">' + esc(label) + '</span>' + '</button>' + (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '</article>';
       }).join(''));
     }
     if (cov) {
@@ -807,7 +809,8 @@ function chitranaInit() {
       set('workNote', (works.paragraphs || []).map(function (p) { return '<p>' + esc(p.text) + '</p>'; }).join('') + (works.ask ? '<p class="ask">' + esc(works.ask) + '</p>' : ''));
     }
     chitranaInit();
-    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t && !/^(politics|satire|society|wordplay|other)$/.test(location.hash.slice(1))) t.scrollIntoView(); }
+    if (window.chitranaWheel) window.chitranaWheel();
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t && !/^(politics|satire|society|wordplay)$/.test(location.hash.slice(1))) t.scrollIntoView(); }
   });
 })();
 </script>
@@ -1105,7 +1108,7 @@ function chitranaInit() {
 </script>
 <script>
 /* glass bubble pops and wobbles a little where you press */
-document.querySelectorAll('nav.menu a, nav.menu button.drop, .bag-btn, .vplay, .btn, .filters button, .qr-reveal, .contact .go, [data-copy]').forEach(function (el) {
+document.querySelectorAll('nav.menu a, nav.menu button.drop, .bag-btn, .btn, .filters button, .qr-reveal, .contact .go, [data-copy]').forEach(function (el) {
   el.addEventListener('click', function () {
     var menu = el.closest('nav.menu');
     if (menu) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(function () { el.classList.remove('pop'); }, 650); }
@@ -1116,5 +1119,171 @@ document.querySelectorAll('nav.menu a, nav.menu button.drop, .bag-btn, .vplay, .
 </script>
 
 
+
+<script>
+/* the wheel: a disc on the floor, pictures standing on its edge. Drag to spin; gear clicks follow the speed. */
+(function () {
+  var g = document.getElementById('gallery'); if (!g) return;
+  var items = [], n = 0, pos = 0, vel = 0, target = null, drag = null, raf = 0, last = 0, intro = false, ready = false, introDone = false;
+  var stage = null, discs = [], shadow = null, cw = 220, ch = 300, R = 440, W = 1000, STEP = 360 / 11, midI = -1, wheelHold = 0, justDragged = false, spacing = 300;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stats = window.wheelStats = { ticks: 0, pos: function () { return pos; } };
+  var AC = null, noise = null, soundOn = true;
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function tick(speed, big) {
+    stats.ticks++;
+    var c = AC; if (!soundOn || !c || c.state !== 'running') return;
+    var t = c.currentTime, s = Math.min(Math.abs(speed) / 16, 1);
+    if (!noise) { var len = Math.floor(c.sampleRate * .035); noise = c.createBuffer(1, len, c.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    var src = c.createBufferSource(); src.buffer = noise;
+    var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100 + s * 2800; bp.Q.value = 2;
+    var gn = c.createGain(); gn.gain.value = (big ? .7 : .22) + .35 * s;
+    src.connect(bp); bp.connect(gn); gn.connect(c.destination); src.start(t);
+    var o = c.createOscillator(), og = c.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime((big ? 140 : 190) + s * 230, t); o.frequency.exponentialRampToValueAtTime(70, t + .05);
+    og.gain.setValueAtTime((big ? .22 : .1) + .08 * s, t); og.gain.exponentialRampToValueAtTime(.001, t + .06);
+    o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + .07);
+  }
+  function collect() {
+    if (!stage) {
+      stage = document.createElement('div'); stage.className = 'w-stage';
+      shadow = document.createElement('div'); shadow.className = 'w-shadow'; stage.appendChild(shadow);
+      ['side', 'side', ''].forEach(function (c) { var d = document.createElement('div'); d.className = 'w-disc ' + c; stage.appendChild(d); discs.push(d); });
+      var all0 = [].slice.call(g.querySelectorAll('.art')); all0.forEach(function (a) { stage.appendChild(a); });
+      g.appendChild(stage);
+    }
+    var all = stage.querySelectorAll('.art');
+    for (var i = 0; i < all.length; i++) { all[i].style.display = ''; all[i]._v = null; }
+    items = [].filter.call(all, function (a) { return !a.hidden; }); n = items.length;
+  }
+  function layout() {
+    W = g.clientWidth || 800;
+    var small = W < 700, P = small ? 1300 : 1900;
+    var cwA = small ? Math.round(W * .52) : Math.min(300, Math.round(W * .27));
+    cw = Math.round(cwA * P / (P + 1.85 * cwA)); R = Math.round(cw * 1.85); ch = Math.round(cw * 1.25 + (small ? 18 : 31));
+    spacing = cwA * 1.25;
+    var Rd = R + Math.round(cw * .22);
+    g.style.perspective = P + 'px'; g.style.perspectiveOrigin = '50% 30%';
+    var originY = Math.round(ch * 1.32 + 16);
+    stage.style.top = originY + 'px';
+    g.style.height = Math.round(originY + Rd * .42 + 84) + 'px';
+    function flat(el, y, rad) { el.style.width = el.style.height = (2 * rad) + 'px'; el.style.left = el.style.top = (-rad) + 'px'; el.dataset.y = y; }
+    flat(discs[0], 14, Rd); flat(discs[1], 7, Rd); flat(discs[2], 1, Rd); flat(shadow, 22, Rd * 1.14);
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i]; el.style.width = cw + 'px'; el.style.left = (-cw / 2) + 'px'; el.style.top = (-ch) + 'px'; el.style.transformOrigin = '50% 100%';
+    }
+    paint();
+  }
+  function opac(ad) {
+    if (ad <= 1.2) return ad <= .5 ? 1 : 1 - (ad - .5) * .07;
+    if (ad <= 2.6) return .95 - (ad - 1.2) / 1.4 * .5;
+    if (ad <= 4.2) return .45 - (ad - 2.6) / 1.6 * .17;
+    if (ad <= 5.6) return .28 - (ad - 4.2) / 1.4 * .28;
+    return 0;
+  }
+  function paint() {
+    var half = n / 2;
+    for (var i = 0; i < n; i++) {
+      var d = (((i - pos) % n) + n) % n; if (d > half) d -= n;
+      var ad = Math.abs(d), el = items[i];
+      if (ad > 5.6) { if (el._v !== 0) { el.style.display = 'none'; el._v = 0; } continue; }
+      if (el._v !== 1) { el.style.display = ''; el._v = 1; }
+      el.style.transform = 'rotateY(' + (d * STEP).toFixed(3) + 'deg) translateZ(' + R + 'px)';
+      el.style.setProperty('--o', opac(ad).toFixed(3));
+      el.style.zIndex = String(10 - Math.round(ad));
+    }
+    var spin = (pos * STEP).toFixed(3);
+    for (var k = 0; k < discs.length; k++) discs[k].style.transform = 'translateY(' + discs[k].dataset.y + 'px) rotateX(90deg) rotateZ(' + spin + 'deg)';
+    shadow.style.transform = 'translateY(' + shadow.dataset.y + 'px) rotateX(90deg)';
+    var m = ((Math.round(pos) % n) + n) % n;
+    if (m !== midI) { if (items[midI]) items[midI].classList.remove('mid'); if (items[m]) items[m].classList.add('mid'); midI = m; }
+  }
+  function advance(prev, dt) {
+    var a = Math.floor(prev * 2), b = Math.floor(pos * 2), c = Math.min(4, Math.abs(b - a));
+    var sp = dt > 0 ? (pos - prev) / dt : 0;
+    for (var k = 0; k < c; k++) tick(sp, false);
+    paint();
+  }
+  function frame(t) {
+    raf = 0; var dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); last = t;
+    var prev = pos, going = true;
+    if (!drag) {
+      if (t - wheelHold < 140) { going = true; }
+      else if (target === null && Math.abs(vel) > 1.1) { pos += vel * dt; vel *= Math.exp(-2.6 * dt); }
+      else {
+        if (target === null) target = Math.round(pos);
+        var k = intro ? 2.6 : 12, diff = target - pos;
+        pos += diff * (1 - Math.exp(-k * dt)); vel = 0;
+        if (Math.abs(target - pos) < .004) { pos = target; target = null; going = false; intro = false; advance(prev, dt); tick(3, true); return; }
+      }
+    }
+    advance(prev, dt);
+    if (going || drag) raf = requestAnimationFrame(frame);
+  }
+  function go() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function goto(i) { if (!n) return; target = i; vel = 0; intro = false; ac(); go(); }
+  function near(i) { var d = (((i - pos) % n) + n) % n; if (d > n / 2) d -= n; return Math.round(pos + d); }
+
+  var sx = 0, spos = 0, lt = 0, lp = 0, vs = 0;
+  g.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ac(); justDragged = false; intro = false; target = null; vel = 0;
+    drag = { moved: false, id: e.pointerId }; sx = e.clientX; spos = pos; lt = performance.now(); lp = pos; vs = 0;
+  });
+  g.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - sx;
+    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; justDragged = true; g.classList.add('grab'); try { g.setPointerCapture(drag.id); } catch (er) {} }
+    if (!drag.moved) return;
+    var prev = pos, now = performance.now();
+    pos = spos - dx / spacing;
+    var dtm = Math.max(.001, (now - lt) / 1000); vs = vs * .6 + ((pos - lp) / dtm) * .4; lt = now; lp = pos;
+    advance(prev, dtm);
+  });
+  function end() {
+    if (!drag) return;
+    var was = drag.moved; drag = null; g.classList.remove('grab');
+    if (was) { vel = (performance.now() - lt > 90) ? 0 : Math.max(-40, Math.min(40, vs)); target = null; go(); }
+  }
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  g.addEventListener('click', function (e) {
+    if (justDragged) { e.stopPropagation(); e.preventDefault(); justDragged = false; return; }
+    var a = e.target.closest ? e.target.closest('.art') : null; if (!a) return;
+    var i = items.indexOf(a);
+    if (i > -1 && i !== ((Math.round(pos) % n) + n) % n) { e.stopPropagation(); e.preventDefault(); goto(near(i)); }
+  }, true);
+  g.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); ac(); var prev = pos; intro = false; target = null; vel = 0;
+    pos += e.deltaX / spacing * .9; wheelHold = performance.now(); advance(prev, .016); go();
+  }, { passive: false });
+  g.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goto(Math.round(pos) - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goto(Math.round(pos) + 1); }
+  });
+  var pb = document.getElementById('wPrev'), nb = document.getElementById('wNext'), sb = document.getElementById('wSnd');
+  if (pb) pb.addEventListener('click', function () { goto(Math.round(pos) - 1); });
+  if (nb) nb.addEventListener('click', function () { goto(Math.round(pos) + 1); });
+  if (sb) sb.addEventListener('click', function () { soundOn = !soundOn; sb.setAttribute('aria-pressed', soundOn); ac(); });
+  var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (ready) layout(); }, 120); });
+
+  window.chitranaWheel = function () {
+    g.classList.add('wheel'); collect(); pos = 0; vel = 0; target = null; midI = -1; layout(); ready = true;
+    if (!introDone && !reduce && 'IntersectionObserver' in window && n > 2) {
+      var io = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { io.disconnect(); introDone = true; if (!drag && Math.abs(pos) < .01) { pos = 3; paint(); target = 0; intro = true; go(); } }
+      }, { threshold: .45 });
+      io.observe(g);
+    }
+  };
+  window.wheelRefresh = function () { if (!ready) return; collect(); pos = 0; vel = 0; target = null; midI = -1; layout(); };
+  window.wheelGoto = function (a) { if (!ready) return; var i = items.indexOf(a); if (i < 0) return; pos = near(i); vel = 0; target = null; paint(); };
+})();
+</script>
 </body>
 </html>
