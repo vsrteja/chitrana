@@ -78,7 +78,7 @@ nav.menu a::before, nav.menu button.drop::before {
 }
 nav.menu a:hover, nav.menu button.drop:hover, nav.menu a.on, nav.menu button.drop[aria-expanded="true"] { background: none; }
 nav.menu a:hover::before, nav.menu button.drop:hover::before, nav.menu a.on::before, nav.menu button.drop[aria-expanded="true"]::before { opacity: 1; transform: scale(1); }
-nav.menu a:active, nav.menu button.drop:active, nav.menu .pop { transform: scale(.93); }
+nav.menu a:active, nav.menu button.drop:active { transform: none; }
 nav.menu a:active::before, nav.menu button.drop:active::before, nav.menu .pop::before { opacity: 1; transform: scale(1.18, 1.3); }
 nav.menu .pop::before { animation: bubble .6s cubic-bezier(.3,1.5,.5,1); }
 @keyframes bubble { 0% { transform: scale(.6); } 55% { transform: scale(1.22, 1.38); } 100% { transform: scale(1); } }
@@ -420,6 +420,38 @@ h2 .jc.cap, .kicker .jc.cap { font-family: 'Great Vibes', cursive; font-weight: 
   .foot-top .contact { padding: 16px 18px; }
   .foot-top .dozing { justify-self: center; width: 100%; max-width: 380px; }
 }
+/* glass bubble buttons with a tiny jelly wobble */
+.btn.line, .filters button {
+  background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 50%, rgba(255,255,255,.28));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.95), inset 0 -2px 4px rgba(255,255,255,.3), 0 5px 12px -5px rgba(61,50,43,.3);
+}
+.btn.solid, .btn.line:hover, .filters button[aria-pressed="true"], .qr-reveal, .contact .go, .contact button[data-copy] {
+  background: linear-gradient(180deg, #6b5a4e 0%, var(--ink) 55%, #2c231d 100%);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.4), inset 0 -3px 5px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08), 0 7px 14px -6px rgba(61,50,43,.6);
+}
+.btn, .filters button, .qr-reveal, .contact .go, .contact button[data-copy] { isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.btn, .filters button, .contact .go, .contact button[data-copy] { position: relative; }
+/* glossy sheen across the top of every bubble */
+.btn::after, .filters button::after, .qr-reveal::after, .contact .go::after, .contact button[data-copy]::after {
+  content: ""; position: absolute; left: 9%; right: 9%; top: 2px; height: 42%; border-radius: 99px; pointer-events: none; z-index: -1;
+  background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0));
+}
+.btn.line::after, .filters button:not([aria-pressed="true"])::after { background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); }
+.btn.line:hover::after { background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0)); }
+.contact .go::after { border-radius: 50%; left: 14%; right: 14%; }
+.btn, .filters button, .qr-reveal, .contact .go, .contact button[data-copy], nav.menu a, nav.menu button.drop { transition: background .2s, color .2s, transform .2s, scale .12s ease; }
+.btn:active, .filters button:active, .qr-reveal:active, .contact .go:active, .contact button[data-copy]:active { scale: .94; }
+nav.menu a:active, nav.menu button.drop:active { transform: none; scale: .94; }
+.wob { animation: wobble .6s cubic-bezier(.3,1,.4,1); }
+@keyframes wobble {
+  0%   { scale: .94 .95; }
+  28%  { scale: 1.045 .965; }
+  52%  { scale: .985 1.02; }
+  76%  { scale: 1.008 .996; }
+  100% { scale: 1 1; }
+}
+@media (prefers-reduced-motion: reduce) { .wob { animation: none; } }
 </style>
 
 
@@ -1040,11 +1072,13 @@ function chitranaInit() {
 })();
 </script>
 <script>
-/* glass bubble pops where the menu is clicked */
-document.querySelectorAll('nav.menu a, nav.menu button.drop').forEach(function (el) {
+/* glass bubble pops and wobbles a little where you press */
+document.querySelectorAll('nav.menu a, nav.menu button.drop, .btn, .filters button, .qr-reveal, .contact .go, [data-copy]').forEach(function (el) {
   el.addEventListener('click', function () {
-    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-    setTimeout(function () { el.classList.remove('pop'); }, 650);
+    var menu = el.closest('nav.menu');
+    if (menu) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(function () { el.classList.remove('pop'); }, 650); }
+    el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob');
+    setTimeout(function () { el.classList.remove('wob'); }, 650);
   });
 });
 </script>
