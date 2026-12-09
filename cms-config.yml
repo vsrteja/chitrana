@@ -21,7 +21,7 @@ collections:
             name: items
             widget: list
             label_singular: "comic"
-            add_to_top: true
+            add_to_top: false
             summary: "{{fields.categories}}  {{fields.title}}"
             fields:
               - {label: "Image", name: image, widget: image, choose_url: false}

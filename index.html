@@ -779,7 +779,10 @@ function chitranaInit() {
     if (anat) set('anatomyIntro', esc(anat.intro));
     if (ill) {
       var count = {};
-      set('gallery', (ill.items || []).filter(function (c) { return c.image; }).map(function (c) {
+      var isO = function (c) { return (c.categories || []).indexOf('other') > -1 ? 1 : 0; };
+      var list = (ill.items || []).filter(function (c) { return c.image; }).map(function (c, i) { return { c: c, i: i }; })
+        .sort(function (x, y) { return (isO(x.c) - isO(y.c)) || (x.i - y.i); }).map(function (z) { return z.c; });
+      set('gallery', list.map(function (c) {
         var cats = (c.categories && c.categories.length ? c.categories : ['politics']);
         count[cats[0]] = (count[cats[0]] || 0) + 1;
         var label = cats.map(function (k) { return LABEL[k] || k; }).join(' \u00b7 ');
