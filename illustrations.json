@@ -1,6 +1,45 @@
 {
   "items": [
     {
+      "image": "/uploads/656750476_18036241757586443_5692227372153294631_n.jpg",
+      "categories": [
+        "politics"
+      ]
+    },
+    {
+      "image": "/uploads/655697573_18123591955523322_8448521366469828996_n.jpg",
+      "categories": [
+        "society"
+      ]
+    },
+    {
+      "image": "/uploads/655479315_18098294192294563_3788300594311013263_n.jpg",
+      "categories": [
+        "society",
+        "satire"
+      ]
+    },
+    {
+      "image": "/uploads/652770985_18107221228888895_6238300874443148552_n.jpg",
+      "categories": [
+        "satire"
+      ]
+    },
+    {
+      "image": "/uploads/655900275_18100589195502363_2928913309759081258_n.jpg",
+      "categories": [
+        "politics",
+        "wordplay"
+      ]
+    },
+    {
+      "image": "/uploads/641251489_17865523122505181_3879198813301980396_n.jpg",
+      "categories": [
+        "society",
+        "wordplay"
+      ]
+    },
+    {
       "image": "/uploads/670611347_18314318263260057_1498189143494065889_n.jpg",
       "categories": [
         "satire"
