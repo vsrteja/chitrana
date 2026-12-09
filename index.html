@@ -402,6 +402,15 @@ h2 .jc.cap, .kicker .jc.cap { font-family: 'Great Vibes', cursive; font-weight: 
   .foot-top .contact { padding: 16px 18px; }
   .foot-top .dozing { justify-self: center; width: 100%; max-width: 380px; }
 }
+/* blow button */
+.blow { position: absolute; z-index: 8; left: 50%; top: calc(100% + 22px); width: 76px; height: 76px; margin-left: -38px; border-radius: 50%; border: 0; background: var(--ink); color: #fbf4d6; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.25; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 0 #1f1915, 0 10px 16px rgba(34,29,16,.3); transition: transform .12s, box-shadow .12s; touch-action: manipulation; }
+.blow[aria-pressed="true"] { transform: translateY(5px); box-shadow: 0 1px 0 #1f1915, inset 0 4px 10px rgba(0,0,0,.55); }
+.blow-note { position: absolute; left: 50%; top: calc(100% + 106px); transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); pointer-events: none; }
+@media (max-width: 1000px) {
+  .blow { top: calc(100% + 24px); }
+  .blow-note { top: calc(100% + 108px); }
+  .hero .hang { margin-bottom: 130px; }
+}
 </style>
 
 
@@ -734,6 +743,53 @@ function chitranaInit() {
 (function () {
   var box = document.getElementById('hang');
   if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  /* Blow button: the microphone only measures loudness; nothing is recorded or sent */
+  var listen = null, wind = 0, stream = null, audio = null, timer = 0, session = 0;
+  var btn = document.createElement('button'), note = document.createElement('p');
+  btn.type = 'button'; btn.className = 'blow'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<span>Blow</span><span lang="te">ఊదండి</span>';
+  note.className = 'blow-note'; note.setAttribute('role', 'status');
+  box.appendChild(btn); box.appendChild(note);
+  function say(text) { note.textContent = text; }
+  function off() {
+    session++;
+    clearTimeout(timer); listen = null;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    if (audio) audio.close();
+    stream = audio = null;
+    btn.setAttribute('aria-pressed', 'false'); say('');
+  }
+  function blocked() { off(); say('Allow the microphone, or open in Safari or Chrome'); }
+  btn.addEventListener('click', function () {
+    if (btn.getAttribute('aria-pressed') === 'true') { off(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Open in Safari or Chrome to try this'); return; }
+    btn.setAttribute('aria-pressed', 'true'); say('Allow the microphone…');
+    var mine = ++session;
+    audio = new AC(); audio.resume();   /* must start inside the tap on iPhones */
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+      if (mine !== session) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      stream = st;
+      var low = audio.createBiquadFilter(), meter = audio.createAnalyser();
+      low.type = 'lowpass'; low.frequency.value = 350;   /* a blow is a deep rumble; speech is mostly higher */
+      meter.fftSize = 1024;
+      audio.createMediaStreamSource(st).connect(low); low.connect(meter);
+      var buf = new Uint8Array(meter.fftSize), floor = null;
+      listen = function () {
+        meter.getByteTimeDomainData(buf);
+        var sum = 0;
+        for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+        var level = Math.sqrt(sum / buf.length);
+        /* learn the room noise */
+        floor = floor === null ? Math.min(level, .03) : floor + (Math.min(level, .05) - floor) * .01;
+        return Math.max(0, Math.min(1, (level - floor - .035) / .28));
+      };
+      say('Blow now');
+      timer = setTimeout(off, 30000);
+    }).catch(function () { if (mine === session) blocked(); });
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && stream) off(); });
   var path = box.querySelector('path');
   function curve(t) {
     var u = 1 - t;
@@ -763,12 +819,21 @@ function chitranaInit() {
       var gust = .65 + .35 * Math.sin(t * .43 + p.s * 2) * Math.sin(t * .17 + 1);
       var sway = 1.4 * gust * (1.5 * Math.sin(t * 1.35 + n) + .8 * Math.sin(t * 2.6 + n * 2.3));
       var lift = 1.3 * gust * (6 + 5 * Math.sin(t * 1.9 + n * 1.4) + 2 * Math.sin(t * 3.7 + n));
-      p.card.style.transform = 'perspective(500px) rotate(' + (p.r + p.a + tilt + sway) + 'deg) rotateX(' + lift + 'deg)';
+      p.card.style.transform = 'perspective(500px) rotate(' + (p.r + p.a + tilt + sway) + 'deg) rotateX(' + (lift + wind * (34 + 10 * Math.sin(t * 13 + n))) + 'deg)';
     });
   }
   function step(now) {
     var dt = Math.min((now - last) / 1000, .033), moving = !!drag;
     last = now;
+    var puff = listen ? listen() : 0;
+    wind += (puff - wind) * Math.min(1, dt * (puff > wind ? 14 : 3));
+    if (wind > .02) {
+      moving = true;
+      var t = now / 1000;
+      pegs.forEach(function (p, n) { p.v += wind * (700 + 450 * Math.sin(t * (9 + n) + n * 2)) * dt; });
+      modes[0].v -= wind * (420 + 300 * Math.sin(t * 7)) * dt;
+      modes[1].v += wind * 380 * Math.sin(t * 11) * dt;
+    }
     for (var j = 0; j < 4; j++) {
       var h = dt / 4;
       if (!drag) modes.forEach(function (m) { m.v += (-m.w * m.w * m.q - 2 * m.d * m.v) * h; m.q += m.v * h; });
@@ -818,7 +883,7 @@ function chitranaInit() {
   });
   /* just moving the cursor over the pictures still makes them swing */
   box.addEventListener('pointerover', function (e) {
-    if (busy || e.pointerType !== 'mouse') return;
+    if (busy || e.pointerType !== 'mouse' || e.target.closest('.blow, .blow-note')) return;
     pegs.forEach(function (p, n) { p.v = n % 2 ? 40 : 52; });
     wake();
   });
