@@ -2,7 +2,25 @@
   "intro": "Every project is an opportunity to tell a story through illustration.",
   "categories": [
     {
-      "name": "Book Cover Illustrations"
+      "name": "Book Cover Illustrations",
+      "subcategories": [
+        {
+          "name": "Title and Cover design",
+          "books": [
+            {
+              "title": "Rukhmini Kalyanam",
+              "images": [
+                {
+                  "image": "/book-rukhmini-front.jpg"
+                },
+                {
+                  "image": "/book-rukhmini-back.jpg"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Editorial Illustrations"

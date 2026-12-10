@@ -77,6 +77,27 @@ collections:
             summary: "{{fields.name}}"
             fields:
               - {label: "Name", name: name, widget: string}
+              - label: "Sub-categories (optional)"
+                name: subcategories
+                widget: list
+                required: false
+                label_singular: "sub-category"
+                summary: "{{fields.name}}"
+                fields:
+                  - {label: "Sub-category name", name: name, widget: string}
+                  - label: "Books"
+                    name: books
+                    widget: list
+                    label_singular: "book"
+                    summary: "{{fields.title}}"
+                    fields:
+                      - {label: "Book name", name: title, widget: string}
+                      - label: "Pictures"
+                        name: images
+                        widget: list
+                        label_singular: "picture"
+                        fields:
+                          - {label: "Picture", name: image, widget: image}
           - label: "Paragraphs"
             name: paragraphs
             widget: list
