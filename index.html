@@ -476,6 +476,7 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
 .wheel-cap .spin-word .te { margin-left: 6px; }
 .wheel-cap button { font: 700 1rem var(--f-body); width: 42px; height: 42px; border-radius: 50%; border: 0; color: var(--ink); cursor: pointer; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.25)); box-shadow: inset 0 1.5px 2px rgba(255,255,255,.9), inset 0 -2px 4px rgba(61,50,43,.18), 0 2px 6px rgba(61,50,43,.25); }
 .wheel-cap button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.wheel-hint { text-align: center; margin: 0 0 4px; font-size: .92rem; color: var(--ink-soft); letter-spacing: .02em; }
 </style>
 
 
@@ -570,6 +571,7 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
       </div>
       <div class="gallery" id="gallery" tabindex="0" aria-label="Wheel of drawings. Drag or use the arrow keys to spin."></div>
       <div class="wheel-cap"><button type="button" id="wPrev" aria-label="Previous drawing">&larr;</button><span class="spin-word">Swipe <span class="te">చేయండి</span></span><button type="button" id="wNext" aria-label="Next drawing">&rarr;</button><button type="button" id="wSnd" aria-label="Sound" aria-pressed="true" title="Sound on/off">&#9835;</button></div>
+      <p class="wheel-hint">Tap the picture to see full size</p>
       <p class="empty" id="empty" hidden>New drawings in this category are coming soon. Follow <a href="https://www.instagram.com/thetelugupunology/" target="_blank" rel="noopener">@thetelugupunology</a> to see them first.</p>
       <dialog class="lightbox" id="lightbox" aria-label="Illustration viewer">
         <div class="lb-inner">
