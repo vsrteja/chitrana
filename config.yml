@@ -28,7 +28,7 @@ collections:
             summary: "{{fields.categories}}  {{fields.title}}"
             fields:
               - {label: "Image", name: image, widget: image, choose_url: false}
-              - {label: "Category (pick one or more)", name: categories, widget: select, multiple: true, min: 1, options: [{label: "Politics · రాజకీయం", value: politics}, {label: "Satire · వ్యంగ్యం", value: satire}, {label: "Society · సమాజం", value: society}, {label: "Wordplay · పదకేళి", value: wordplay}]}
+              - {label: "Category (pick one or more)", name: categories, widget: select, multiple: true, min: 1, options: [{label: "Politics · రాజకీయం", value: politics}, {label: "Satire · వ్యంగ్యం", value: satire}, {label: "Society · సమాజం", value: society}, {label: "Wordplay · పదకేళి", value: wordplay}, {label: "Re-imagining", value: reimagining}]}
               - {label: "Title or caption (optional)", name: title, widget: string, required: false}
 
   - name: covers
