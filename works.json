@@ -29,7 +29,24 @@
       "name": "Brand Collaborations"
     },
     {
-      "name": "Interior & Spatial Art"
+      "name": "Interior & Spatial Art",
+      "images": [
+        {
+          "image": "/interior-01.jpg"
+        },
+        {
+          "image": "/interior-02.jpg"
+        },
+        {
+          "image": "/interior-03.jpg"
+        },
+        {
+          "image": "/interior-04.jpg"
+        },
+        {
+          "image": "/interior-05.jpg"
+        }
+      ]
     },
     {
       "name": "Merchandise & Licensing"

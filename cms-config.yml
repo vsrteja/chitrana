@@ -77,6 +77,13 @@ collections:
             summary: "{{fields.name}}"
             fields:
               - {label: "Name", name: name, widget: string}
+              - label: "Pictures (optional, opens when the category button is clicked)"
+                name: images
+                widget: list
+                required: false
+                label_singular: "picture"
+                fields:
+                  - {label: "Picture", name: image, widget: image}
               - label: "Sub-categories (optional)"
                 name: subcategories
                 widget: list
