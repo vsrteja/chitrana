@@ -372,6 +372,15 @@ footer .wrap { padding-block: 80px 36px; }
   .hang { position: relative; right: auto; width: 100%; margin-bottom: 24px; }
   .hero .wrap { padding-top: 0; }
 }
+/* parrot on its wall bracket: fixed to the left edge of the page like it is mounted on a wall */
+.hero { container-type: inline-size; --stand-w: clamp(150px, 15vw, 210px); --wrap-left: calc((100cqw - min(100cqw, 1160px)) / 2 + 20px); }
+.stand { position: absolute; z-index: 1; left: calc((min(100cqw, 1160px) - 100cqw) / 2); top: 84px; width: var(--stand-w); height: auto; pointer-events: none; -webkit-user-select: none; user-select: none; filter: drop-shadow(7px 10px 7px rgba(61,50,43,.3)); animation: heroUp .8s cubic-bezier(.2,.8,.2,1) .2s both; }
+.hero-copy { margin-left: max(0px, calc(var(--stand-w) + 36px - var(--wrap-left))); }
+@media (max-width: 1000px) {
+  .stand { position: relative; left: auto; top: auto; width: 112px; margin: -6px 0 -30px -20px; }
+  .hero-copy { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .stand { animation: none; } }
 /* jelly signature */
 .hero h1 { position: relative; max-width: 760px; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hero h1 canvas { position: absolute; pointer-events: none; display: none; }
@@ -543,7 +552,8 @@ nav.menu li.patron-row { display: flex; align-items: center; gap: 8px; }
 <div class="peg" style="left:88.67%;top:25.34%;--r:4deg"><div class="swing"><img src="hang-6.webp" alt="Education system drawing"></div></div>
 </div>
 
-      <div>
+<img class="stand" src="parrot-stand.webp" width="620" height="871" alt="A green parrot preening on a carved wooden wall bracket">
+      <div class="hero-copy">
         <div class="kicker">Telugu comics &amp; illustrations · by Teja</div>
         <h1><svg class="sig" viewBox="0 0 1100 426" role="img" aria-label="తేజ చిత్రణ — Teja Chitrana"><defs><mask id="sigWrite" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1220" height="560"><path class="sig-pen" d="M-30 -40 L-14 470 L2 -40 L18 470 L34 -40 L50 470 L66 -40 L82 470 L98 -40 L114 470 L130 -40 L146 470 L162 -40 L178 470 L194 -40 L210 470 L226 -40 L242 470 L258 -40 L274 470 L290 -40 L306 470 L322 -40 L338 470 L354 -40 L370 470 L386 -40 L402 470 L418 -40 L434 470 L450 -40 L466 470 L482 -40 L498 470 L514 -40 L530 470 L546 -40 L562 470 L578 -40 L594 470 L610 -40 L626 470 L642 -40 L658 470 L674 -40 L690 470 L706 -40 L722 470 L738 -40 L754 470 L770 -40 L786 470 L802 -40 L818 470 L834 -40 L850 470 L866 -40 L882 470 L898 -40 L914 470 L930 -40 L946 470 L962 -40 L978 470 L994 -40 L1010 470 L1026 -40 L1042 470 L1058 -40 L1074 470 L1090 -40 L1106 470 L1122 -40 L1138 470" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="signature.webp" width="1100" height="426" mask="url(#sigWrite)"/></svg></h1>
         <p class="lede"><span class="cats">Satire <i>|</i> Society <i>|</i> Politics <i>|</i> Wordplay</span><span class="ev">Chitrana of everyday life</span></p>
