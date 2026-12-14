@@ -917,6 +917,7 @@ header.top nav.menu .menu-bag { display: none; }
         <div><div class="kicker">Process</div><h2>Anatomy of Chitrana</h2></div>
         <p id="anatomyIntro"></p>
       </div>
+      <div class="book-pics" id="anatomyPics"></div>
     </div>
   </section>
 
@@ -1095,7 +1096,7 @@ function chitranaInit() {
       if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.work-cats li'), function (li) {
+  Array.prototype.forEach.call(document.querySelectorAll('.work-cats li, #anatomyPics'), function (li) {
     var group = Array.prototype.slice.call(li.querySelectorAll('.book-pic'));
     group.forEach(function (c, i) {
       c.querySelector('.book-btn').addEventListener('click', function () {
@@ -1151,7 +1152,7 @@ function chitranaInit() {
   function load(n) { return fetch(n + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
   function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
 
-  Promise.all(['about', 'anatomy', 'illustrations', 'covers', 'works'].map(load)).then(function (d) {
+  Promise.all(['about', 'anatomy', 'illustrations', 'covers', 'works', 'works-books', 'works-editorial', 'works-brand', 'works-interior', 'works-merch', 'works-comics'].map(load)).then(function (d) {
     var about = d[0], anat = d[1], ill = d[2], cov = d[3], works = d[4];
     if (about) {
       if (about.photo) { var ph = document.getElementById('aboutPhoto'); ph.dataset.raw = rel(about.photo); ph.onerror = function () { this.onerror = null; this.src = this.dataset.raw; }; ph.src = pic(about.photo, 1080); }
@@ -1160,6 +1161,10 @@ function chitranaInit() {
         '<div class="tags">' + (about.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>');
     }
     if (anat) set('anatomyIntro', String(anat.intro || '').split('\n').map(function (ln, i) { ln = ln.trim(); return i === 0 ? esc(ln) : (ln ? '<strong class="intro-steps">' + esc(ln) + '</strong>' : ''); }).join(''));
+    if (anat) set('anatomyPics', (anat.images || []).filter(function (im) { return im && im.image; }).map(function (im, k) {
+      var alt = 'Anatomy of Chitrana ' + (k + 1);
+      return '<figure class="book-pic wide-pic" data-title="Anatomy of Chitrana"><button type="button" class="book-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(im.image, 600, alt) + '<span class="tag"></span></button></figure>';
+    }).join(''));
     if (ill) {
       var count = {};
       var isO = function (c) { return (c.categories || []).indexOf('reimagining') > -1 ? 1 : 0; };
@@ -1183,6 +1188,12 @@ function chitranaInit() {
       }).join(''));
     }
     if (works) {
+      /* each category keeps its pictures in its own file, e.g. works-interior.json */
+      var own = { books: d[5], editorial: d[6], brand: d[7], interior: d[8], merch: d[9], comics: d[10] };
+      (works.categories || []).forEach(function (c) {
+        var f = own[c.key];
+        if (f) { c.images = f.images; c.subcategories = f.subcategories; }
+      });
       set('worksIntro', esc(works.intro));
       set('workCats', (works.categories || []).map(function (c, i) {
         var subs = (c.subcategories || []).map(function (sc) {
@@ -1193,7 +1204,7 @@ function chitranaInit() {
             }).join('') + '</div>';
           }).join('') + '</div>';
         }).join('');
-        var pics = (c.images || []).map(function (im, k) {
+        var pics = (c.images || []).filter(function (im) { return im && im.image; }).map(function (im, k) {
           var alt = c.name + ' drawing ' + (k + 1);
           return '<figure class="book-pic wide-pic" data-title="' + esc(c.name) + '"><button type="button" class="book-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(im.image, 600, alt) + '<span class="tag"></span></button></figure>';
         }).join('');

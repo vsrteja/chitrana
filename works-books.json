@@ -1,0 +1,20 @@
+{
+  "subcategories": [
+    {
+      "name": "Title and Cover design",
+      "books": [
+        {
+          "title": "Rukhmini Kalyanam",
+          "images": [
+            {
+              "image": "/book-rukhmini-front.jpg"
+            },
+            {
+              "image": "/book-rukhmini-back.jpg"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

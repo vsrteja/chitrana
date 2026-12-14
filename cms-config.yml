@@ -60,11 +60,6 @@ collections:
             fields:
               - {label: "Paragraph", name: text, widget: text}
           - {label: "Tags", name: tags, widget: list, label_singular: "tag"}
-      - name: anatomy
-        label: "Anatomy of Chitrana"
-        file: anatomy.json
-        fields:
-          - {label: "Text", name: intro, widget: text}
       - name: works
         label: "Works (Projects and collaborations)"
         file: works.json
@@ -77,34 +72,7 @@ collections:
             summary: "{{fields.name}}"
             fields:
               - {label: "Name", name: name, widget: string}
-              - label: "Pictures (optional, opens when the category button is clicked)"
-                name: images
-                widget: list
-                required: false
-                label_singular: "picture"
-                fields:
-                  - {label: "Picture", name: image, widget: image}
-              - label: "Sub-categories (optional)"
-                name: subcategories
-                widget: list
-                required: false
-                label_singular: "sub-category"
-                summary: "{{fields.name}}"
-                fields:
-                  - {label: "Sub-category name", name: name, widget: string}
-                  - label: "Books"
-                    name: books
-                    widget: list
-                    label_singular: "book"
-                    summary: "{{fields.title}}"
-                    fields:
-                      - {label: "Book name", name: title, widget: string}
-                      - label: "Pictures"
-                        name: images
-                        widget: list
-                        label_singular: "picture"
-                        fields:
-                          - {label: "Picture", name: image, widget: image}
+              - {name: key, widget: hidden}
           - label: "Paragraphs"
             name: paragraphs
             widget: list
@@ -112,3 +80,104 @@ collections:
             fields:
               - {label: "Paragraph", name: text, widget: text}
           - {label: "Last line (above the button)", name: ask, widget: string}
+
+  - name: anatomy
+    label: "Anatomy of Chitrana"
+    files:
+      - name: anatomy
+        label: "Anatomy of Chitrana"
+        file: anatomy.json
+        fields:
+          - {label: "Text", name: intro, widget: text}
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
+
+  - name: projects
+    label: "Projects & Collaborations"
+    files:
+      - name: books
+        label: "Book Cover Illustrations"
+        file: works-books.json
+        fields:
+          - label: "Sub-categories"
+            name: subcategories
+            widget: list
+            required: false
+            label_singular: "sub-category"
+            summary: "{{fields.name}}"
+            fields:
+              - {label: "Sub-category name", name: name, widget: string}
+              - label: "Books"
+                name: books
+                widget: list
+                label_singular: "book"
+                summary: "{{fields.title}}"
+                fields:
+                  - {label: "Book name", name: title, widget: string}
+                  - label: "Pictures"
+                    name: images
+                    widget: list
+                    required: false
+                    label_singular: "picture"
+                    fields:
+                      - {label: "Picture", name: image, widget: image, choose_url: false}
+      - name: editorial
+        label: "Editorial Illustrations"
+        file: works-editorial.json
+        fields:
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
+      - name: brand
+        label: "Brand Collaborations"
+        file: works-brand.json
+        fields:
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
+      - name: interior
+        label: "Interior & Spatial Art"
+        file: works-interior.json
+        fields:
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
+      - name: merch
+        label: "Merchandise & Licensing"
+        file: works-merch.json
+        fields:
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
+      - name: comics
+        label: "Comics & Visual Storytelling"
+        file: works-comics.json
+        fields:
+          - label: "Pictures"
+            name: images
+            widget: list
+            required: false
+            label_singular: "picture"
+            fields:
+              - {label: "Picture", name: image, widget: image, choose_url: false}
