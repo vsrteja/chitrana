@@ -391,6 +391,20 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .book-pic img { display: block; width: 100%; height: auto; }
 .book-pic .tag { display: none; }
 .book-pic.wide-pic { flex: 1 1 150px; max-width: 260px; }
+/* each book: name on top, lines branching down to its pictures */
+.book-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 48px 40px; }
+.book-tree { flex: 1 1 280px; max-width: 500px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.work-sub .book-tree .book-title { margin: 0 0 4px; }
+.book-role { margin: 0 0 10px; font-weight: 600; font-size: .95rem; color: var(--mustard-deep); }
+.book-tree .stem { width: 2px; height: 26px; background: var(--mustard-deep); }
+.book-tree .book-pics { width: 100%; flex-wrap: nowrap; justify-content: center; gap: 0; }
+.book-tree .book-pic { position: relative; flex: 0 1 250px; min-width: 0; padding: 26px 8px 0; }
+.book-tree .book-pic::before { content: ""; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 26px; background: var(--mustard-deep); }
+.book-tree .book-pic::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--mustard-deep); }
+.book-tree .book-pic:first-child::after { left: calc(50% - 1px); }
+.book-tree .book-pic:last-child::after { right: calc(50% - 1px); }
+.book-tree .book-pic:only-child { flex: 0 1 230px; }
+.book-tree .book-pic:only-child::after { display: none; }
 .work-note { margin-top: 40px; max-width: 70ch; }
 .work-note p { margin: 0 0 14px; color: var(--ink-soft); font-size: 1.05rem; }
 .work-note p.ask { font-family: var(--f-display); font-weight: 600; font-size: 1.4rem; color: var(--ink); margin: 22px 0 18px; }
@@ -1208,12 +1222,15 @@ function chitranaInit() {
       set('worksIntro', esc(works.intro));
       set('workCats', (works.categories || []).map(function (c, i) {
         var subs = (c.subcategories || []).map(function (sc) {
-          return '<div class="work-sub"><p class="sub-name">' + esc(sc.name) + '</p>' + (sc.books || []).map(function (b) {
-            return '<h4 class="book-title">' + esc(b.title) + '</h4><div class="book-pics">' + (b.images || []).map(function (im, k) {
-              var alt = b.title + (k === 0 ? ' book cover (front)' : ' book cover (back)');
-              return '<figure class="book-pic" data-title="' + esc(b.title) + '"><button type="button" class="book-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(im.image, 600, alt) + '<span class="tag">' + esc(sc.name) + '</span></button></figure>';
-            }).join('') + '</div>';
-          }).join('') + '</div>';
+          var books = sc.books || [];
+          var plain = books.some(function (b) { return !b.note; });
+          return '<div class="work-sub">' + (plain ? '<p class="sub-name">' + esc(sc.name) + '</p>' : '') + '<div class="book-row">' + books.map(function (b) {
+            var list = (b.images || []).filter(function (im) { return im && im.image; });
+            return '<div class="book-tree"><h4 class="book-title">' + esc(b.title) + '</h4>' + (b.note ? '<p class="book-role">' + esc(b.note) + '</p>' : '') + '<span class="stem" aria-hidden="true"></span><div class="book-pics">' + list.map(function (im, k) {
+              var alt = b.title + (list.length === 2 ? (k === 0 ? ' book cover (front)' : ' book cover (back)') : ' picture ' + (k + 1));
+              return '<figure class="book-pic" data-title="' + esc(b.title) + '"><button type="button" class="book-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(im.image, 600, alt) + '<span class="tag">' + esc(b.note || sc.name) + '</span></button></figure>';
+            }).join('') + '</div></div>';
+          }).join('') + '</div></div>';
         }).join('');
         var pics = (c.images || []).filter(function (im) { return im && im.image; }).map(function (im, k) {
           var alt = c.name + ' drawing ' + (k + 1);

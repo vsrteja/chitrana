@@ -12,6 +12,16 @@
             {
               "image": "/book-rukhmini-back.jpg"
             }
+          ],
+          "note": "Covers illustration + Title Design"
+        },
+        {
+          "title": "Abhiniryanam",
+          "note": "Title Art",
+          "images": [
+            {
+              "image": "/book-abhiniryanam.jpg"
+            }
           ]
         }
       ]

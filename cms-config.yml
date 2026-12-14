@@ -119,6 +119,7 @@ collections:
                 summary: "{{fields.title}}"
                 fields:
                   - {label: "Book name", name: title, widget: string}
+                  - {label: "What you did (shown under the book name)", name: note, widget: string, required: false}
                   - label: "Pictures"
                     name: images
                     widget: list
