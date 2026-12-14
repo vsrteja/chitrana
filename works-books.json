@@ -1,10 +1,40 @@
 {
   "subcategories": [
     {
-      "name": "Title and Cover design",
+      "name": "Title, Cover designs, Illustrations",
       "books": [
         {
-          "title": "Rukhmini Kalyanam",
+          "title": "Chayadevi Chetta Kathalu (2019)",
+          "note": "Chapter illustrations (13)",
+          "images": [
+            {
+              "image": "/uploads/photo_2026-12-14-11.03.49.jpeg"
+            },
+            {
+              "image": "/uploads/photo_2026-12-14-11.03.36.jpeg"
+            },
+            {
+              "image": "/uploads/photo_2026-12-14-11.03.47.jpeg"
+            },
+            {
+              "image": "/uploads/photo_2026-12-14-11.03.45.jpeg"
+            },
+            {
+              "image": "/uploads/photo_2026-12-14-11.03.52.jpeg"
+            }
+          ]
+        },
+        {
+          "title": "Abhiniryanam (2024)",
+          "note": "Title Art",
+          "images": [
+            {
+              "image": "/book-abhiniryanam.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Rukhmini Kalyanam (2026)",
           "images": [
             {
               "image": "/book-rukhmini-front.jpg"
@@ -14,15 +44,6 @@
             }
           ],
           "note": "Covers illustration + Title Design"
-        },
-        {
-          "title": "Abhiniryanam",
-          "note": "Title Art",
-          "images": [
-            {
-              "image": "/book-abhiniryanam.jpg"
-            }
-          ]
         }
       ]
     }
