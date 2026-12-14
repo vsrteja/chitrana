@@ -391,6 +391,13 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .book-pic img { display: block; width: 100%; height: auto; }
 .book-pic .tag { display: none; }
 .book-pic.wide-pic { flex: 1 1 150px; max-width: 260px; }
+/* category pictures: every frame the same large size */
+.book-pics.pic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pic-grid .book-pic.wide-pic { max-width: none; }
+.pic-grid .book-pic img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 65%; }
+.pic-grid .book-pic img.sideways { object-fit: contain; object-position: 50% 50%; background: #efe6d2; }
+@media (max-width: 860px) { .book-pics.pic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .book-pics.pic-grid { grid-template-columns: minmax(0, 420px); justify-content: center; } }
 /* each book: name on top, lines branching down to its pictures */
 .book-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 48px 40px; }
 .book-tree { flex: 1 1 280px; max-width: 500px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -1236,10 +1243,15 @@ function chitranaInit() {
           var alt = c.name + ' drawing ' + (k + 1);
           return '<figure class="book-pic wide-pic" data-title="' + esc(c.name) + '"><button type="button" class="book-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(im.image, 600, alt) + '<span class="tag"></span></button></figure>';
         }).join('');
-        if (pics) subs += '<div class="work-sub"><div class="book-pics">' + pics + '</div></div>';
+        if (pics) subs += '<div class="work-sub"><div class="book-pics pic-grid">' + pics + '</div></div>';
         var head = subs ? '<button type="button" class="cat-toggle" aria-expanded="false" aria-controls="catSub' + i + '">' + esc(c.name) + ' <span class="chev" aria-hidden="true">+</span></button>' : esc(c.name);
         return '<li' + (subs ? ' class="has-sub"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + head + '</h3>' + (subs ? '<div class="sub-wrap" id="catSub' + i + '" hidden>' + subs + '</div>' : '') + '</li>';
       }).join(''));
+      /* sideways photos are shown whole inside the same frame, not cropped */
+      Array.prototype.forEach.call(document.querySelectorAll('.pic-grid img'), function (img) {
+        function fit() { img.classList.toggle('sideways', img.naturalWidth > img.naturalHeight); }
+        img.addEventListener('load', fit); if (img.complete) fit();
+      });
       Array.prototype.forEach.call(document.querySelectorAll('.cat-toggle'), function (b) {
         b.addEventListener('click', function () {
           var open = b.getAttribute('aria-expanded') !== 'true';
