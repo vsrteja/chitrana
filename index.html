@@ -391,27 +391,29 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .book-pic img { display: block; width: 100%; height: auto; }
 .book-pic .tag { display: none; }
 .book-pic.wide-pic { flex: 1 1 150px; max-width: 260px; }
-/* category pictures: every frame the same large size */
+/* ONE SIZE for every picture in Works and Anatomy: same frame, trimmed to fit; tap to see it whole */
 .book-pics.pic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .pic-grid .book-pic.wide-pic { max-width: none; }
-.pic-grid .book-pic img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 65%; }
-.pic-grid .book-pic img.sideways { object-fit: contain; object-position: 50% 50%; background: #efe6d2; }
+.pic-grid .book-pic img, .book-tree .book-pic img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 65%; }
 @media (max-width: 860px) { .book-pics.pic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .book-pics.pic-grid { grid-template-columns: minmax(0, 420px); justify-content: center; } }
 /* each book: name on top, lines branching down to its pictures */
-.book-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 48px 40px; }
-.book-tree { flex: 1 1 280px; max-width: 500px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.book-row { display: flex; flex-direction: column; gap: 56px; }
+.book-tree { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .work-sub .book-tree .book-title { margin: 0 0 4px; }
 .book-role { margin: 0 0 10px; font-weight: 600; font-size: .95rem; color: var(--mustard-deep); }
 .book-tree .stem { width: 2px; height: 26px; background: var(--mustard-deep); }
-.book-tree .book-pics { width: 100%; flex-wrap: nowrap; justify-content: center; gap: 0; }
-.book-tree .book-pic { position: relative; flex: 0 1 250px; min-width: 0; padding: 26px 8px 0; }
+/* three to a row, the same size as the other categories */
+.book-tree .book-pics { position: relative; isolation: isolate; width: calc(100% + 24px); flex-wrap: wrap; justify-content: center; gap: 36px 0; }
+.book-tree .book-pics::before { content: ""; position: absolute; z-index: -1; top: 0; left: calc(50% - 1px); width: 2px; height: var(--trunk, 0); background: var(--mustard-deep); }
+.book-tree .book-pic { position: relative; flex: 0 0 33.3333%; max-width: 33.3333%; min-width: 0; padding: 26px 12px 0; }
 .book-tree .book-pic::before { content: ""; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 26px; background: var(--mustard-deep); }
 .book-tree .book-pic::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--mustard-deep); }
-.book-tree .book-pic:first-child::after { left: calc(50% - 1px); }
-.book-tree .book-pic:last-child::after { right: calc(50% - 1px); }
-.book-tree .book-pic:only-child { flex: 0 1 230px; }
-.book-tree .book-pic:only-child::after { display: none; }
+.book-tree .book-pic.row-start::after { left: calc(50% - 1px); }
+.book-tree .book-pic.row-end::after { right: calc(50% - 1px); }
+.book-tree .book-pic.row-start.row-end::after { display: none; }
+@media (max-width: 860px) { .book-tree .book-pic { flex-basis: 50%; max-width: 50%; } }
+@media (max-width: 600px) { .book-tree .book-pic { flex-basis: 100%; max-width: 444px; } }
 .work-note { margin-top: 40px; max-width: 70ch; }
 .work-note p { margin: 0 0 14px; color: var(--ink-soft); font-size: 1.05rem; }
 .work-note p.ask { font-family: var(--f-display); font-weight: 600; font-size: 1.4rem; color: var(--ink); margin: 22px 0 18px; }
@@ -939,7 +941,7 @@ header.top nav.menu .menu-bag { display: none; }
         <div><div class="kicker">Process</div><h2>Anatomy of Chitrana</h2></div>
         <p id="anatomyIntro"></p>
       </div>
-      <div class="book-pics" id="anatomyPics"></div>
+      <div class="book-pics pic-grid" id="anatomyPics"></div>
     </div>
   </section>
 
@@ -1247,10 +1249,18 @@ function chitranaInit() {
         var head = subs ? '<button type="button" class="cat-toggle" aria-expanded="false" aria-controls="catSub' + i + '">' + esc(c.name) + ' <span class="chev" aria-hidden="true">+</span></button>' : esc(c.name);
         return '<li' + (subs ? ' class="has-sub"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + head + '</h3>' + (subs ? '<div class="sub-wrap" id="catSub' + i + '" hidden>' + subs + '</div>' : '') + '</li>';
       }).join(''));
-      /* sideways photos are shown whole inside the same frame, not cropped */
-      Array.prototype.forEach.call(document.querySelectorAll('.pic-grid img'), function (img) {
-        function fit() { img.classList.toggle('sideways', img.naturalWidth > img.naturalHeight); }
-        img.addEventListener('load', fit); if (img.complete) fit();
+      /* draw the lines correctly however many rows a book's pictures take */
+      Array.prototype.forEach.call(document.querySelectorAll('.book-tree .book-pics'), function (box) {
+        function lines() {
+          var figs = box.children, n = figs.length;
+          for (var i = 0; i < n; i++) {
+            figs[i].classList.toggle('row-start', i === 0 || figs[i - 1].offsetTop !== figs[i].offsetTop);
+            figs[i].classList.toggle('row-end', i === n - 1 || figs[i + 1].offsetTop !== figs[i].offsetTop);
+          }
+          if (n) box.style.setProperty('--trunk', figs[n - 1].offsetTop + 'px');
+        }
+        lines();
+        if (window.ResizeObserver) new ResizeObserver(lines).observe(box); else window.addEventListener('resize', lines);
       });
       Array.prototype.forEach.call(document.querySelectorAll('.cat-toggle'), function (b) {
         b.addEventListener('click', function () {
