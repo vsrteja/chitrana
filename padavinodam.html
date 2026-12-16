@@ -21,8 +21,6 @@
   --bad:#a3271f;
   --white:#fff;
   --size:40px;
-  /* To put your own doodle in the blank boxes, upload a small transparent image
-     next to this file and change this line to: --blank-art:url("doodle.png"); */
   --blank-art:none;
   --te:"Noto Sans Telugu","Nirmala UI","Gautami","Telugu Sangam MN",system-ui,sans-serif;
   --te-head:"Noto Serif Telugu","Nirmala UI","Gautami","Telugu Sangam MN",serif;
@@ -35,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--snuff);outline-offset:2px}
 [hidden]{display:none!important}
 
-/* masthead: plain white, double line, like the main site */
+/* masthead */
 .mast{background:var(--white);border-bottom:6px double var(--snuff);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-family:var(--te-head);font-weight:800;font-size:1.35rem;color:var(--snuff);text-decoration:none;letter-spacing:.01em}
 .brand small{font-family:var(--lat);font-weight:500;font-size:.8rem;color:var(--muted);margin-left:8px}
@@ -60,6 +58,7 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .sizes input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
 .btn{border:2px solid var(--snuff);background:var(--white);padding:8px 16px;font-weight:600;font-size:.95rem;border-radius:0}
 .btn:hover{background:var(--amber-soft)}
+.btn:disabled{opacity:.75;cursor:wait}
 .btn.primary{background:var(--amber);font-size:1.25rem;padding:13px 30px;box-shadow:5px 5px 0 var(--snuff);transition:transform .08s,box-shadow .08s}
 .btn.primary:hover{background:var(--amber)}
 .btn.primary:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--snuff)}
@@ -136,7 +135,6 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .learn .tag{font-size:.75rem;color:var(--bad);margin-left:6px}
 .win .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 
-
 footer{text-align:center;padding:18px 12px 26px;color:var(--muted);font-size:.88rem;border-top:1px solid rgba(43,34,25,.2)}
 footer a{color:var(--snuff)}
 
@@ -145,7 +143,6 @@ footer a{color:var(--snuff)}
   .sample{order:-1}
   .play{grid-template-columns:minmax(0,1fr)}
   .left{display:flex;flex-direction:column;align-items:center}
-  /* on phones the answer bar sits at the top, so the phone's own keyboard never hides it */
   .answer{order:-1;width:100%;position:sticky;top:0;bottom:auto;margin:0 0 12px;box-shadow:0 6px 0 rgba(43,34,25,.14)}
 }
 @media (max-width:520px){
@@ -187,7 +184,7 @@ footer a{color:var(--snuff)}
           <label><input type="radio" name="size" value="m" checked><span>మధ్యస్థం</span></label>
           <label><input type="radio" name="size" value="l"><span>పెద్దది</span></label>
         </fieldset>
-        <p style="margin-top:18px"><button type="button" class="btn primary" id="play" disabled>పదవినోదం ఆడండి<small>PLAY PADAVINODAM</small></button></p>
+        <p style="margin-top:18px"><button type="button" class="btn primary" id="play" disabled>పదాలు సిద్ధమవుతున్నాయి…<small>LOADING WORDS</small></button></p>
         <div class="how">
           <b>ఎలా ఆడాలి?</b>
           <ol>
@@ -253,10 +250,7 @@ footer a{color:var(--snuff)}
   <a href="/">చిత్రణ · Chitrana</a> · <a href="https://www.instagram.com/thetelugupunology/" rel="noopener">@thetelugupunology</a>
 </footer>
 
-<!-- ============ WORD BANK ============
-Each line is:  ["తెలుగు పదం", "ఆధారం (clue shown in the puzzle)", "English meaning"],
-To add words, add new lines before the closing bracket. Keep the clue from containing the answer itself.
-You can also keep extra words in padavinodam-words.json next to this file; they are added automatically. -->
+<!-- ============ WORD BANK ============ -->
 <script id="bank">
 const BANK_RAW=[
 ["సుఖం", "ఆనందం, హాయి", "happiness, comfort"],
@@ -826,7 +820,7 @@ const BANK_RAW=[
 ["వాయువ్యం", "పడమర ఉత్తరాల మధ్య మూల", "northwest"],
 ["గ్రీష్మం", "ఎండలు మెండుగా ఉండే ఋతువు", "summer season"],
 ["వర్షాకాలం", "వానలు కురిసే ఋతువు", "monsoon, rainy season"],
-["శరదృతువు", "వెన్నెల కాసే నిర్మలమైన ఋతువు", "autumn"],
+["శరదృతువు", "వెన్నెల కాచే నిర్మలమైన ఋతువు", "autumn"],
 ["హేమంతం", "మంచు కురిసే చలి ఋతువు", "pre-winter season"],
 ["శిశిరం", "ఆకులు రాలే ఋతువు", "winter, leaf-shedding season"],
 ["పొగమంచు", "దట్టంగా కమ్ముకునే మంచు తెర", "fog, mist"],
@@ -1069,10 +1063,8 @@ const BANK_RAW=[
 ];
 </script>
 
-<!-- ============ PUZZLE ENGINE (no page code in here) ============ -->
+<!-- ============ PUZZLE ENGINE ============ -->
 <script id="engine">
-/* Telugu is written in aksharas (a consonant with its vowel sign, or a conjunct like క్ష),
-   not single Unicode letters. Every box in the puzzle holds exactly one akshara. */
 const TE_CONS='\u0C15-\u0C39\u0C58-\u0C5A';
 const AK_RE=new RegExp(
   '(?:['+TE_CONS+']\u0C4D)*['+TE_CONS+'](?:[\u0C3E-\u0C4C][\u0C55\u0C56]?)?[\u0C01-\u0C03]?'+
@@ -1092,24 +1084,38 @@ function split(s){
 }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-/* words: [{t, a:[aksharas], c, e}]   opt: {cols, rows, tries, maxWords}   rng: function returning 0..1 */
-function generate(bank,opt,rng){
-  const W=opt.cols,H=opt.rows,tries=opt.tries||40,maxWords=opt.maxWords||65;
+/* Non-blocking generator with a strict time budget so mobile & laptop never freeze */
+async function generateAsync(bank,opt,rng){
+  const W=opt.cols,H=opt.rows,maxTries=opt.tries||90,maxWords=opt.maxWords||65,budgetMs=opt.budgetMs||420;
   const words=bank.filter(w=>w.a.length>=2&&w.a.length<=Math.max(W,H));
   if(words.length<12) return null;
   const idx=new Map();
   words.forEach((w,i)=>w.a.forEach((a,p)=>{if(!idx.has(a))idx.set(a,[]);idx.get(a).push([i,p]);}));
+
+  const seeds=[];
+  words.forEach((w,i)=>{if(w.a.length>=3&&w.a.length<=W-1)seeds.push(i);});
+  if(!seeds.length) return null;
+
   let best=null;
-  for(let t=0;t<tries;t++){
-    const r=attempt(words,idx,W,H,maxWords,rng);
+  const t0=performance.now();
+  let sliceStart=t0;
+
+  for(let t=0;t<maxTries;t++){
+    const r=attempt(words,idx,seeds,W,H,maxWords,rng);
     if(r&&(!best||r.score>best.score)) best=r;
+    const now=performance.now();
+    if(now-t0>=budgetMs) break;
+    if(now-sliceStart>=14){
+      await new Promise(res=>setTimeout(res,0));
+      sliceStart=performance.now();
+    }
   }
   return best?finalize(best,words):null;
 }
 
-function attempt(words,idx,W,H,maxWords,rng){
+function attempt(words,idx,seeds,W,H,maxWords,rng){
   const K=(r,c)=>(r+300)*1000+(c+300);
-  const grid=new Map();           // key -> {a,r,c,dirs}  dirs: 1=across 2=down
+  const grid=new Map();
   const placed=[];
   const used=new Set();
   const bb={r0:0,r1:0,c0:0,c1:0};
@@ -1144,9 +1150,6 @@ function attempt(words,idx,W,H,maxWords,rng){
     bb.c0=Math.min(bb.c0,c0);bb.c1=Math.max(bb.c1,c0+dc*(w.a.length-1));
   }
 
-  const seeds=[];
-  words.forEach((w,i)=>{if(w.a.length>=3&&w.a.length<=W-1)seeds.push(i);});
-  if(!seeds.length) return null;
   put(seeds[(rng()*seeds.length)|0],0,0,0);
 
   while(placed.length<maxWords){
@@ -1163,7 +1166,8 @@ function attempt(words,idx,W,H,maxWords,rng){
       const nd=cell.dirs===1?1:0;
       const list=idx.get(cell.a);
       if(!list) continue;
-      for(const [wi,pos] of list){
+      for(let j=0;j<list.length;j++){
+        const wi=list[j][0],pos=list[j][1];
         if(used.has(wi)) continue;
         const w=words[wi];
         const r0=cell.r-nd*pos,c0=cell.c-(1-nd)*pos;
@@ -1182,7 +1186,7 @@ function attempt(words,idx,W,H,maxWords,rng){
     }
     if(!cands.length) break;
     let pick=rng()*total,ch=cands[cands.length-1];
-    for(const c of cands){pick-=c[4];if(pick<=0){ch=c;break;}}
+    for(let i=0;i<cands.length;i++){pick-=cands[i][4];if(pick<=0){ch=cands[i];break;}}
     put(ch[0],ch[1],ch[2],ch[3]);
   }
 
@@ -1239,16 +1243,18 @@ function finalize(res,words){
 (function(){
 const $=(s,r=document)=>r.querySelector(s);
 const SIZES={
-  s:{cols:11,rows:13,tries:600,maxWords:45},
-  m:{cols:13,rows:15,tries:1100,maxWords:65},
-  l:{cols:15,rows:17,tries:1800,maxWords:95}
+  s:{cols:11,rows:13,tries:80,maxWords:45,budgetMs:320},
+  m:{cols:13,rows:15,tries:110,maxWords:65,budgetMs:420},
+  l:{cols:15,rows:17,tries:140,maxWords:95,budgetMs:520}
 };
-let bank=[],P=null,S=null,timer=null,cellMap=new Map(),cellEls=[];
+let bank=[],P=null,S=null,timer=null,cellMap=new Map(),cellEls=[],busy=false;
 
 /* ---------- word bank ---------- */
-function prep(raw){
+async function prepAsync(raw){
   const seen=new Set(),out=[];
-  for(const r0 of raw){
+  let sliceStart=performance.now();
+  for(let i=0;i<raw.length;i++){
+    const r0=raw[i];
     const r=Array.isArray(r0)?r0:[r0&&r0.w,r0&&r0.c,r0&&r0.e];
     const t=norm(r[0]||'');
     if(!t||!TE_ONLY.test(t)||seen.has(t)) continue;
@@ -1256,13 +1262,17 @@ function prep(raw){
     if(a.length<2||a.length>9) continue;
     seen.add(t);
     out.push({t,a,c:String(r[1]||'').trim(),e:String(r[2]||'').trim()});
+    if((i&255)===255&&performance.now()-sliceStart>14){
+      await new Promise(res=>setTimeout(res,0));
+      sliceStart=performance.now();
+    }
   }
   return out;
 }
 async function loadExtra(){
   try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),2500);
-    const res=await fetch('padavinodam-words.json',{signal:ctl.signal,cache:'no-cache'});
+    const res=await fetch('padavinodam-words.json',{signal:ctl.signal});
     clearTimeout(to);
     if(!res.ok) return [];
     const j=await res.json();
@@ -1285,9 +1295,21 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- start a puzzle ---------- */
-function startPuzzle(seed,size){
+async function startPuzzle(seed,size){
+  if(busy) return;
+  busy=true;
+  const playBtn=$('#play'),againBtn=$('#again');
+  if(playBtn){playBtn.disabled=true;playBtn.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
+  if(againBtn){againBtn.disabled=true;againBtn.textContent='తయారవుతోంది…';}
+
+  await new Promise(res=>setTimeout(res,16));
   const opt=SIZES[size]||SIZES.m;
-  const res=generate(bank,opt,mulberry32(seed));
+  const res=await generateAsync(bank,opt,mulberry32(seed));
+
+  busy=false;
+  if(playBtn){playBtn.disabled=false;playBtn.innerHTML='పదవినోదం ఆడండి<small>PLAY PADAVINODAM</small>';}
+  if(againBtn){againBtn.disabled=false;againBtn.textContent='కొత్త పజిల్';}
+
   if(!res){alert('పజిల్ తయారు చేయడానికి సరిపడా పదాలు లేవు.');return;}
   P=res;
   S={seed,size,solved:new Set(),revealed:new Set(),typed:P.entries.map(()=>[]),active:0,hints:0,start:Date.now(),done:false};
@@ -1425,7 +1447,7 @@ function setMsg(t,cls){const m=$('#msg');m.textContent=t;m.className='msg'+(cls?
 
 $('#ans').addEventListener('input',()=>{
   if(!S||S.done) return;
-  const i=S.active,e=P.entries[i];
+  const i=S.active;
   if(S.solved.has(i)) return;
   S.typed[i]=split($('#ans').value);
   refresh();
@@ -1567,7 +1589,6 @@ $('#share').addEventListener('click',async()=>{
   });
 })();
 
-
 /* ---------- start page sample ---------- */
 (function(){
   const g=$('#sampleGrid');
@@ -1584,10 +1605,11 @@ $('#share').addEventListener('click',async()=>{
 function selectedSize(){const r=document.querySelector('input[name=size]:checked');return r?r.value:'m';}
 $('#play').addEventListener('click',()=>startPuzzle(newSeed(),selectedSize()));
 (async function(){
-  bank=prep(BANK_RAW);
   const extra=await loadExtra();
-  if(extra.length) bank=prep(BANK_RAW.concat(extra));
-  $('#play').disabled=false;
+  bank=await prepAsync(extra.length?BANK_RAW.concat(extra):BANK_RAW);
+  const playBtn=$('#play');
+  playBtn.disabled=false;
+  playBtn.innerHTML='పదవినోదం ఆడండి<small>PLAY PADAVINODAM</small>';
   const m=/^#p=(\d+)-([sml])$/.exec(location.hash);
   if(m){const r=document.querySelector('input[name=size][value='+m[2]+']');if(r)r.checked=true;startPuzzle(+m[1],m[2]);}
 })();
