@@ -22,6 +22,9 @@ html.intro-on, html.intro-on body { overflow: hidden !important; }
 #introTk img { flex: none; display: block; position: static; transform: none; opacity: 1; max-width: none; object-fit: cover; box-shadow: 0 0 0 1px rgba(120,100,70,.28); }
 @keyframes tk { from { transform: translateX(0); } to { transform: translateX(var(--set)); } }
 #introSkip { z-index: 2; position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); border: 1px solid #d4a017; background: #fff; color: #2b2720; border-radius: 999px; padding: 8px 18px; font: 600 14px/1.2 'Menu Poppins', system-ui, sans-serif; cursor: pointer; }
+
+/* Padavinodam menu link: Telugu name in the site's Telugu font */
+.menu a.pv-link { font-family: var(--f-telugu); font-weight: 400; white-space: nowrap; font-size: 1.12em; line-height: 1.1; }
 </style>
 <noscript><style>#intro { display: none; }</style></noscript>
 <style>
@@ -903,6 +906,7 @@ header.top .parrot-flight { position: absolute; top: 9px; right: 13px; bottom: 4
         </li>
         <li><a href="#covers">Covers</a></li>
         <li><a href="#works">Works</a></li>
+        <li><a class="pv-link" href="padavinodam.html" lang="te">పదవినోదం</a></li>
         <li class="patron-row"><a class="patron-link" href="#patron">Support Chitrana</a></li>
       </ul>
     </nav>
@@ -1120,7 +1124,7 @@ header.top .parrot-flight { position: absolute; top: 9px; right: 13px; bottom: 4
     <div class="foot-bot">
       <span>© 2026 Chitrana · Teja</span>
       <nav aria-label="Footer">
-        <a href="#home">Home</a><a href="#about">About</a><a href="#anatomy">Anatomy</a><a href="#illustrations">Portfolio</a><a href="#covers">Covers</a><a href="#works">Works</a><a href="#patron">Support Chitrana</a>
+        <a href="#home">Home</a><a href="#about">About</a><a href="#anatomy">Anatomy</a><a href="#illustrations">Portfolio</a><a href="#covers">Covers</a><a href="#works">Works</a><a href="padavinodam.html" lang="te">పదవినోదం</a><a href="#patron">Support Chitrana</a>
       </nav>
     </div>
   </div>
