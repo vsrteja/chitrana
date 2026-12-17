@@ -48,10 +48,10 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,0.95fr);gap:36px;align-items:start;padding:12px 0 8px}
 .hero-side{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
 .hero-side .how{margin:0;width:100%;max-width:420px;box-shadow:5px 5px 0 var(--snuff)}
-.title-art{margin:0 0 6px;line-height:1}
-.title-img{display:block;width:auto;max-width:min(100%,340px);max-height:105px;height:auto;border:0;transform:none;object-fit:contain;object-position:left center;mix-blend-mode:multiply;image-rendering:auto;filter:contrast(1.08)}
+.title-art{margin:0 0 4px;line-height:1;height:110px;display:flex;align-items:center;overflow:hidden}
+.title-img{display:block;width:auto;max-width:min(100%,440px);max-height:185px;height:auto;border:0;transform:scale(1.55);transform-origin:left center;object-fit:contain;object-position:left center;mix-blend-mode:multiply;image-rendering:auto;filter:contrast(1.08)}
 .hero h1{font-family:var(--te-head);font-weight:800;font-size:clamp(2.8rem,9vw,5.2rem);line-height:1.15;margin:0}
-.hero .en{font-family:"Marcellus",var(--lat),serif;font-size:1.18rem;letter-spacing:.14em;margin:2px 0 10px;color:var(--muted)}
+.hero .en{font-family:"Marcellus",var(--lat),serif;font-size:1.18rem;letter-spacing:.14em;margin:0 0 10px;color:var(--muted)}.hero .en-sub{font-family:var(--lat);font-size:.92rem;letter-spacing:.02em;font-weight:500;color:var(--snuff);opacity:.8}
 .hero p{max-width:34em;margin:0 0 9px;font-size:1rem;line-height:1.52}
 .sizes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px;border:0;padding:0}
 .sizes legend{font-size:.9rem;color:var(--muted);padding:0;margin-bottom:6px}
@@ -203,7 +203,7 @@ footer a{color:var(--snuff)}
     <div class="hero">
       <div>
         <h1 class="title-art"><img src="padavinodam-title.png" alt="పదవినోదం" class="title-img" decoding="sync" fetchpriority="high"></h1>
-        <div class="en">PADAVINODAM</div>
+        <div class="en">PADAVINODAM <span class="en-sub">— The Telugu word puzzle</span></div>
         <p>అర్థాలు చదివి, సరైన తెలుగు పదాన్ని వ్రాయండి. ప్రతి పదం మరో పదంతో ఒక అక్షరం ద్వారా కలుస్తుంది.</p>
         <p>“మీరు ఒక్కరే ఆడచ్చు , లేదా ప్రపంచంలో మీ ఫ్రెండ్స్ ఎక్కడున్నా వాళ్ళతో ఆడచ్చు. ఇంకెందుకు ఆలస్యం….!!”</p>
         <div class="played-count" id="playedCount" aria-live="polite">ఇప్పటివరకు ఆడినవారు: <strong id="playedCountNum">0</strong></div>
