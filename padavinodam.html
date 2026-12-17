@@ -45,7 +45,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 
 /* start screen */
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center;padding:18px 0 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,0.95fr);gap:44px;align-items:start;padding:24px 0 12px}
+.hero-side{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.hero-side .how{margin:0;width:100%;max-width:420px;box-shadow:5px 5px 0 var(--snuff)}
+.title-art{margin:0 0 6px;line-height:0}
+.title-img{display:block;width:min(100%,390px);height:auto;max-width:100%;border:0;transform:none;mix-blend-mode:multiply}
 .hero h1{font-family:var(--te-head);font-weight:800;font-size:clamp(2.8rem,9vw,5.2rem);line-height:1.15;margin:0}
 .hero .en{font-family:"Marcellus",var(--lat),serif;font-size:1.3rem;letter-spacing:.14em;margin:2px 0 14px;color:var(--muted)}
 .hero p{max-width:34em;margin:0 0 12px;font-size:1.05rem}
@@ -73,7 +77,7 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .how{margin:26px 0 0;padding:14px 18px;background:var(--white);border:2px solid var(--snuff);max-width:36em}
 .how b{font-family:var(--te-head)}
 .how ol{margin:8px 0 0;padding-left:1.3em}
-.sample{justify-self:center}
+.sample{justify-self:center;margin:0}
 .sample .grid{--size:62px;--cols:3}
 .sample figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:10px;max-width:22em}
 
@@ -162,8 +166,8 @@ footer{text-align:center;padding:18px 12px 26px;color:var(--muted);font-size:.88
 footer a{color:var(--snuff)}
 
 @media (max-width:960px){
-  .hero{grid-template-columns:1fr}
-  .sample{order:-1}
+  .hero{grid-template-columns:1fr;gap:28px}
+  .hero-side{order:1}
   .play{grid-template-columns:minmax(0,1fr)}
   .left{display:flex;flex-direction:column;align-items:center}
   .answer{order:-1;width:100%;position:sticky;top:0;bottom:auto;margin:0 0 12px;box-shadow:0 6px 0 rgba(43,34,25,.14)}
@@ -198,7 +202,7 @@ footer a{color:var(--snuff)}
   <section id="home">
     <div class="hero">
       <div>
-        <h1>పదవినోదం</h1>
+        <h1 class="title-art"><img src="padavinodam-title.png" alt="పదవినోదం" class="title-img"></h1>
         <div class="en">PADAVINODAM</div>
         <p>అర్థాలు చదివి, సరైన తెలుగు పదాన్ని వ్రాయండి. ప్రతి పదం మరో పదంతో ఒక అక్షరం ద్వారా కలుస్తుంది.</p>
         <p>“మీరు ఒక్కరే ఆడచ్చు , లేదా ప్రపంచంలో మీ ఫ్రెండ్స్ ఎక్కడున్నా వాళ్ళతో ఆడచ్చు. ఇంకెందుకు ఆలస్యం….!!”</p>
@@ -213,6 +217,13 @@ footer a{color:var(--snuff)}
           <button type="button" class="btn primary" id="play" disabled>పదాలు సిద్ధమవుతున్నాయి…<small>LOADING WORDS</small></button>
           <button type="button" class="btn friend" id="playFriend" disabled>స్నేహితుడితో ఆడండి<small>PLAY WITH FRIEND</small></button>
         </div>
+
+      </div>
+      <div class="hero-side">
+        <figure class="sample" aria-hidden="true">
+          <div class="grid" id="sampleGrid"></div>
+          <figcaption>అడ్డం 1: చిత్రాలు గీసి చూపడం (3). నిలువు 1: శుకం, మాటలు నేర్చే ఆకుపచ్చ పక్షి (3).</figcaption>
+        </figure>
         <div class="how">
           <b>ఎలా ఆడాలి?</b>
           <ol>
@@ -222,10 +233,6 @@ footer a{color:var(--snuff)}
           </ol>
         </div>
       </div>
-      <figure class="sample" aria-hidden="true">
-        <div class="grid" id="sampleGrid"></div>
-        <figcaption>అడ్డం 1: చిత్రాలు గీసి చూపడం (3). నిలువు 1: శుకం, మాటలు నేర్చే ఆకుపచ్చ పక్షి (3).</figcaption>
-      </figure>
     </div>
   </section>
 
