@@ -1254,9 +1254,9 @@ function chitranaInit() {
     var cap = captionFor(a);
     autoCopy(cap);
     if (!shFile) { say('Getting the picture ready, tap Share again in a moment.'); return; }
-    var data = { files: [shFile], text: cap, title: 'Chitrana' };
+    var data = { files: [shFile] }; /* picture only: many apps drop the picture when text is sent with it */
     if (navigator.canShare && navigator.canShare(data)) {
-      say('Caption copied too. Paste it if the app leaves it out.');
+      say('Caption copied. Paste it along with the picture.');
       navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') say('Sharing did not open. Try again.'); });
     } else saveImage(a); /* desktop browsers without a share sheet: save the picture instead */
   });
