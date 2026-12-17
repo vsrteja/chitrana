@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>పదవినోదం · Padavinodam | Chitrana</title>
-<meta name="description" content="A Telugu crossword that writes itself. Every time you press play, a new puzzle is made. Learn the meaning of every word at the end.">
+<meta name="description" content="A Telugu crossword that writes itself. Play solo or challenge a friend with chess-style clocks. Learn the meaning of every word at the end.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@600;800&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#fff6cf;        /* pale yellow page */
-  --paper-deep:#f7e594;   /* blank cells */
-  --amber:#ffbf00;        /* bright amber */
-  --amber-soft:#ffe28a;   /* active word */
-  --snuff:#2b2219;        /* dark snuff, used instead of black */
+  --paper:#fff6cf;
+  --paper-deep:#f7e594;
+  --amber:#ffbf00;
+  --amber-soft:#ffe28a;
+  --snuff:#2b2219;
   --muted:#7a6844;
   --cell:#fffef6;
   --ok:#2d6a3e;
@@ -56,20 +56,42 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .sizes span{display:inline-block;padding:7px 16px;border:2px solid var(--snuff);background:var(--white);font-weight:600;font-size:.95rem}
 .sizes input:checked+span{background:var(--snuff);color:var(--paper)}
 .sizes input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+.play-choices{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .btn{border:2px solid var(--snuff);background:var(--white);padding:8px 16px;font-weight:600;font-size:.95rem;border-radius:0}
 .btn:hover{background:var(--amber-soft)}
-.btn:disabled{opacity:.75;cursor:wait}
-.btn.primary{background:var(--amber);font-size:1.25rem;padding:13px 30px;box-shadow:5px 5px 0 var(--snuff);transition:transform .08s,box-shadow .08s}
+.btn:disabled{opacity:.7;cursor:wait}
+.btn.primary{background:var(--amber);font-size:1.12rem;padding:12px 24px;box-shadow:5px 5px 0 var(--snuff);transition:transform .08s,box-shadow .08s}
 .btn.primary:hover{background:var(--amber)}
 .btn.primary:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--snuff)}
-.btn.primary small{display:block;font-family:var(--lat);font-size:.72rem;font-weight:500;letter-spacing:.08em;margin-top:2px}
-.btn.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-left:4px}
+.btn.primary small{display:block;font-family:var(--lat);font-size:.7rem;font-weight:500;letter-spacing:.08em;margin-top:2px}
+.btn.friend{background:var(--snuff);color:var(--paper);font-size:1.12rem;padding:12px 24px;box-shadow:5px 5px 0 var(--amber);transition:transform .08s,box-shadow .08s}
+.btn.friend:hover{background:#3c3024}
+.btn.friend:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--amber)}
+.btn.friend small{display:block;font-family:var(--lat);font-size:.7rem;font-weight:500;letter-spacing:.08em;margin-top:2px;color:var(--amber-soft)}
 .how{margin:26px 0 0;padding:14px 18px;background:var(--white);border:2px solid var(--snuff);max-width:36em}
 .how b{font-family:var(--te-head)}
 .how ol{margin:8px 0 0;padding-left:1.3em}
 .sample{justify-self:center}
 .sample .grid{--size:62px;--cols:3}
 .sample figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:10px;max-width:22em}
+
+/* lobby / waiting room */
+.lobby{max-width:560px;margin:20px auto;background:var(--white);border:2px solid var(--snuff);padding:24px;box-shadow:7px 7px 0 var(--snuff);text-align:center}
+.lobby h2{font-family:var(--te-head);font-size:1.65rem;margin:0 0 8px}
+.lobby .linkbox{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.lobby .linkbox input{flex:1;min-width:200px;padding:10px;border:2px solid var(--snuff);background:var(--cell);font-family:var(--lat);font-size:.88rem}
+.lobby .pulse{color:var(--muted);font-weight:600;margin:12px 0 0}
+
+/* multiplayer chess clocks */
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.clock-card{border:2px solid var(--snuff);background:var(--white);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.clock-card.active{background:var(--amber);box-shadow:4px 4px 0 var(--snuff)}
+.clock-card .pname{font-weight:700;font-size:.98rem}
+.clock-card .psub{display:block;font-size:.76rem;color:var(--muted);font-family:var(--lat)}
+.clock-card.active .psub{color:var(--snuff)}
+.clock-card .ptime{font-family:var(--lat);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.turn-banner{background:var(--snuff);color:var(--paper);padding:8px 14px;margin:0 0 12px;font-weight:600;text-align:center}
+.turn-banner.yours{background:var(--ok);color:#fff}
 
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(var(--cols),var(--size));grid-auto-rows:var(--size);gap:1px;background:var(--snuff);border:2px solid var(--snuff);width:max-content;max-width:100%}
@@ -99,12 +121,11 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 40px}
 .aclue span{color:var(--muted);white-space:nowrap}
 .arow{display:flex;gap:8px}
 .arow input{flex:1;min-width:0;font:inherit;font-size:1.25rem;font-weight:600;padding:8px 10px;border:2px solid var(--snuff);background:var(--cell);color:var(--snuff);border-radius:0}
+.arow input:disabled{background:#efe7c8;color:var(--muted);cursor:not-allowed}
 .arow .btn{padding:8px 12px}
 .msg{min-height:1.5em;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
 .msg.ok{color:var(--ok);font-weight:600}
 .msg.bad{color:var(--bad);font-weight:600}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.tools .btn{padding:5px 12px;font-size:.88rem}
 .kb{margin-top:10px;display:grid;gap:4px}
 .kb .row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
 .kb button{min-width:34px;height:36px;padding:0 6px;border:1.5px solid var(--snuff);background:var(--cell);font-family:var(--te);font-weight:600;font-size:1.05rem;border-radius:0}
@@ -150,10 +171,11 @@ footer a{color:var(--snuff)}
   .mast{padding:8px 12px}
   .brand small{display:none}
   .arow .btn.go{display:none}
+  .clocks{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   .cell.pop .ch,.answer.wrong{animation:none}
-  .btn.primary{transition:none}
+  .btn.primary,.btn.friend{transition:none}
 }
 </style>
 </head>
@@ -177,19 +199,22 @@ footer a{color:var(--snuff)}
         <h1>పదవినోదం</h1>
         <div class="en">PADAVINODAM</div>
         <p>ఆధారాలు చదివి, సరైన తెలుగు పదాన్ని రాయండి. ప్రతి పదం మరో పదంతో ఒక అక్షరం ద్వారా కలుస్తుంది.</p>
-        <p>ప్రతిసారీ కొత్త పజిల్ తయారవుతుంది. ఆట అయ్యాక ప్రతి పదానికి అర్థం తెలుసుకోవచ్చు.</p>
+        <p>ఒక్కరే ఆడవచ్చు, లేదా ప్రపంచంలో ఎక్కడున్న స్నేహితుడితోనైనా పోటీపడి ఆడవచ్చు.</p>
         <fieldset class="sizes">
           <legend>పజిల్ పరిమాణం · Size</legend>
           <label><input type="radio" name="size" value="s"><span>చిన్నది</span></label>
           <label><input type="radio" name="size" value="m" checked><span>మధ్యస్థం</span></label>
           <label><input type="radio" name="size" value="l"><span>పెద్దది</span></label>
         </fieldset>
-        <p style="margin-top:18px"><button type="button" class="btn primary" id="play" disabled>పదాలు సిద్ధమవుతున్నాయి…<small>LOADING WORDS</small></button></p>
+        <div class="play-choices">
+          <button type="button" class="btn primary" id="play" disabled>పదాలు సిద్ధమవుతున్నాయి…<small>LOADING WORDS</small></button>
+          <button type="button" class="btn friend" id="playFriend" disabled>స్నేహితుడితో ఆడండి<small>PLAY WITH FRIEND</small></button>
+        </div>
         <div class="how">
           <b>ఎలా ఆడాలి?</b>
           <ol>
-            <li>ఒక ఆధారాన్ని (అడ్డం లేదా నిలువు) నొక్కండి.</li>
-            <li>ఆ పదాన్ని తెలుగులో రాయండి. బ్రాకెట్లో ఉన్న సంఖ్య అక్షరాల సంఖ్య.</li>
+            <li><strong>ఒక్కరే:</strong> మీ సమయాన్ని మీరే పరీక్షించుకోండి.</li>
+            <li><strong>స్నేహితుడితో:</strong> లింక్ పంపండి. ఒకరు ఒక పదం రాస్తే, వారి గడియారం ఆగి, మరొకరి వంతు వస్తుంది. తక్కువ సమయంలో పూర్తి చేసినవారు విజేత!</li>
             <li>తెలుగు కీబోర్డ్ లేకపోతే “కీబోర్డ్” బటన్ వాడండి.</li>
           </ol>
         </div>
@@ -201,8 +226,42 @@ footer a{color:var(--snuff)}
     </div>
   </section>
 
+  <!-- LOBBY / WAITING ROOM -->
+  <section id="lobby" hidden>
+    <div class="lobby">
+      <h2 id="lobbyTitle">స్నేహితుడిని ఆహ్వానించండి</h2>
+      <p id="lobbyDesc">ఈ లింక్‌ను మీ స్నేహితుడికి పంపండి. వారు ఓపెన్ చేసిన వెంటనే ఆట మొదలవుతుంది. <strong>మరొకరు ఈ లింక్‌ను ఓపెన్ చేయలేరు.</strong></p>
+      <div class="linkbox" id="linkbox">
+        <input id="inviteUrl" type="text" readonly aria-label="Invite link">
+        <button type="button" class="btn" id="copyLink">కాపీ</button>
+        <button type="button" class="btn primary" id="waShare" style="font-size:.95rem;padding:8px 14px">WhatsApp</button>
+      </div>
+      <p class="pulse" id="lobbyStatus">స్నేహితుడి కోసం వేచి ఉన్నాము…</p>
+      <p style="margin-top:18px"><button type="button" class="btn" id="cancelLobby">వెనక్కి వెళ్ళండి</button></p>
+    </div>
+  </section>
+
   <!-- GAME -->
   <section id="game" hidden>
+    <!-- Multiplayer Chess Clocks -->
+    <div class="clocks" id="clocks" hidden>
+      <div class="clock-card" id="clock1">
+        <div>
+          <span class="pname" id="p1Name">ఆటగాడు 1</span>
+          <span class="psub" id="p1Sub">0 పదాలు</span>
+        </div>
+        <span class="ptime" id="p1Time">0:00</span>
+      </div>
+      <div class="clock-card" id="clock2">
+        <div>
+          <span class="pname" id="p2Name">ఆటగాడు 2</span>
+          <span class="psub" id="p2Sub">0 పదాలు</span>
+        </div>
+        <span class="ptime" id="p2Time">0:00</span>
+      </div>
+    </div>
+    <div class="turn-banner" id="turnBanner" hidden></div>
+
     <div class="bar">
       <button type="button" class="btn" id="again">కొత్త పజిల్</button>
       <button type="button" class="btn" id="hint">సూచన</button>
@@ -243,14 +302,17 @@ footer a{color:var(--snuff)}
       </div>
     </div>
   </section>
-
 </main>
 
 <footer>
   <a href="/">చిత్రణ · Chitrana</a> · <a href="https://www.instagram.com/thetelugupunology/" rel="noopener">@thetelugupunology</a>
 </footer>
 
-<!-- ============ WORD BANK ============ -->
+<!-- ============ FIREBASE SDK (compat for single-file simplicity) ============ -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<!-- ============ BUILT-IN WORD BANK ============ -->
 <script id="bank">
 const BANK_RAW=[
 ["సుఖం", "ఆనందం, హాయి", "happiness, comfort"],
@@ -282,788 +344,31 @@ const BANK_RAW=[
 ["మిత్రుడు", "చెలికాడు, నేస్తం", "friend"],
 ["అమ్మ", "తల్లి, జనని", "mother"],
 ["నాన్న", "తండ్రి, జనకుడు", "father"],
-["అన్న", "అగ్రజుడు, పెద్ద సోదరుడు", "elder brother"],
-["తమ్ముడు", "అనుజుడు, చిన్న సోదరుడు", "younger brother"],
-["చెల్లి", "చిన్న తోబుట్టువు (ఆడ), అనుజ", "younger sister"],
-["అక్క", "పెద్ద తోబుట్టువు (ఆడ), అగ్రజ", "elder sister"],
-["మామ", "తల్లి సోదరుడు", "maternal uncle"],
-["అత్త", "భర్త తల్లి, భార్య తల్లి", "mother-in-law"],
 ["రాజు", "నృపుడు, ప్రభువు", "king"],
 ["రాణి", "మహారాజు భార్య", "queen"],
-["కోట", "దుర్గం, రక్షణ కోసం కట్టిన పెద్ద కట్టడం", "fort"],
-["యుద్ధం", "రణం, సమరం", "war"],
-["శత్రువు", "విరోధి, పగవాడు", "enemy"],
-["విజయం", "గెలుపు, జయం", "victory"],
-["ఓటమి", "పరాజయం", "defeat"],
-["ధనం", "సొమ్ము, ద్రవ్యం", "wealth, money"],
-["బంగారం", "స్వర్ణం, కనకం, హేమం", "gold"],
-["వెండి", "రజతం", "silver"],
-["రత్నం", "మణి, విలువైన రాయి", "gem"],
-["ముత్యం", "మౌక్తికం, ఆల్చిప్పలో పుట్టే రత్నం", "pearl"],
-["వస్త్రం", "బట్ట, దుస్తులు", "cloth"],
-["చీర", "ఆడవారు కట్టుకునే ఆరు గజాల బట్ట", "saree"],
-["పాలు", "క్షీరం, దుగ్ధం", "milk"],
-["పెరుగు", "దధి", "curd, yogurt"],
-["నెయ్యి", "ఘృతం", "ghee"],
-["వెన్న", "నవనీతం", "butter"],
-["తేనె", "మధువు, మకరందం", "honey"],
-["చక్కెర", "శర్కర, తియ్యని పొడి", "sugar"],
-["కారం", "ఘాటైన రుచి, మిరప పొడి", "spicy heat, chilli powder"],
-["పులుపు", "చింతపండు రుచి, ఆమ్లం", "sourness"],
-["చేదు", "కాకరకాయ రుచి, తిక్తం", "bitterness"],
-["అన్నం", "భోజనం, ఓదనం", "cooked rice, meal"],
-["కూర", "కాయగూరలతో చేసిన వంటకం", "curry"],
-["ఆవు", "గోవు, ధేనువు", "cow"],
-["గేదె", "మహిషి", "buffalo"],
-["గుర్రం", "అశ్వం, తురగం", "horse"],
-["ఏనుగు", "గజం, హస్తి, కరి", "elephant"],
-["సింహం", "కేసరి, మృగరాజు", "lion"],
-["పులి", "వ్యాఘ్రం", "tiger"],
-["కుక్క", "శునకం", "dog"],
-["పిల్లి", "మార్జాలం", "cat"],
 ["చిలుక", "శుకం, పంజరంలో మాటలు నేర్చే ఆకుపచ్చ పక్షి", "parrot"],
-["కాకి", "వాయసం", "crow"],
+["చిత్రణ", "చిత్రించడం, గీసి చూపడం", "portrayal, depiction"],
+["కమలం", "తామరపువ్వు, పద్మం", "lotus flower"],
+["వెన్నెల", "చంద్రుని కాంతి, చంద్రిక", "moonlight"],
 ["నెమలి", "మయూరం", "peacock"],
 ["హంస", "మరాళం", "swan"],
-["చేప", "మత్స్యం, మీనం", "fish"],
-["పాము", "సర్పం, భుజంగం", "snake"],
-["తేలు", "వృశ్చికం", "scorpion"],
-["చీమ", "పిపీలికం", "ant"],
-["దోమ", "మశకం", "mosquito"],
-["ఈగ", "మక్షిక, ఇంట్లో తిరిగే చిన్న ఎగిరే కీటకం", "housefly"],
-["కన్ను", "నేత్రం, నయనం", "eye"],
-["ముక్కు", "నాసిక, ఘ్రాణేంద్రియం", "nose"],
-["నోరు", "ముఖంలో తినడానికి, మాట్లాడడానికి ఉపయోగపడే భాగం", "mouth"],
-["చేయి", "హస్తం, కరం, బాహువు", "hand, arm"],
-["కాలు", "పాదం, చరణం", "leg, foot"],
-["తల", "శిరస్సు, మస్తకం", "head"],
-["జుట్టు", "కేశాలు, శిరోజాలు", "hair"],
-["గుండె", "హృదయం, డెందం", "heart"],
-["రక్తం", "నెత్తురు, రుధిరం", "blood"],
-["పన్ను", "దంతం", "tooth"],
-["నాలుక", "జిహ్వ, రసన", "tongue"],
-["వేలు", "అంగుళి", "finger"],
-["మనసు", "మది, చిత్తం", "mind, heart"],
-["నవ్వు", "హాసం, సంతోషంలో ముఖంపై కనిపించే భావం", "laughter, smile"],
-["ఏడుపు", "రోదనం, కన్నీరు కార్చడం", "crying"],
-["కోపం", "ఆగ్రహం, క్రోధం, రోషం", "anger"],
-["భయం", "బెదురు, భీతి", "fear"],
-["ప్రేమ", "అనురాగం, ప్రణయం", "love"],
-["ఆశ", "కోరిక, ఆకాంక్ష", "hope, desire"],
-["కల", "స్వప్నం, నిద్రలో కనిపించే దృశ్యం", "dream"],
-["నిద్ర", "నిదుర, కునుకు", "sleep"],
-["మెలకువ", "నిద్ర లేచిన స్థితి, జాగృతి", "wakefulness"],
-["పాట", "గీతం, గేయం", "song"],
 ["సంగీతం", "గానం, స్వరాల కళ", "music"],
-["నాట్యం", "నృత్యం, నర్తనం", "dance"],
-["చిత్రం", "చిత్తరువు, గీసిన రూపం", "picture"],
-["బొమ్మ", "ప్రతిమ, పిల్లలు ఆడుకునే ఆకృతి", "doll, figure"],
-["రంగు", "వర్ణం, ఛాయ", "colour"],
-["కథ", "గాథ, వృత్తాంతం", "story"],
 ["కవిత", "పద్య రచన, కావ్యం", "poem"],
-["కవి", "కావ్యాలు రాసేవాడు, పద్యకర్త", "poet"],
-["పద్యం", "ఛందస్సులో రాసిన రచన", "verse"],
-["భాష", "మనుషులు మాట్లాడుకునే మాధ్యమం, వాక్కు", "language"],
-["అక్షరం", "లిపిలోని ఒక ప్రమాణం, వర్ణమాలలో భాగం", "letter, syllable"],
-["పదం", "అర్థం ఉన్న అక్షరాల సముదాయం", "a word"],
 ["తెలుగు", "ఆంధ్ర భాష, తెనుగు", "the Telugu language"],
-["ఊరు", "గ్రామం, పల్లె", "village"],
-["పట్టణం", "నగరం, పురం", "town"],
-["వీధి", "వాడ, ఇళ్ల మధ్య దారి", "street"],
-["దారి", "మార్గం, బాట", "road, way"],
-["వంతెన", "సేతువు, నదిపై కట్టిన దారి", "bridge"],
-["బండి", "శకటం, ఎద్దులు లాగే వాహనం", "cart"],
-["పడవ", "నావ, తరణి", "boat"],
-["విమానం", "ఆకాశంలో ఎగిరే వాహనం", "aeroplane"],
-["రైలు", "ఇనుప పట్టాలపై పరుగెత్తే వాహనం", "train"],
-["చక్రం", "గుండ్రంగా తిరిగి వాహనాన్ని నడిపేది, రథాంగం", "wheel"],
-["దీపం", "దివ్వె, జ్యోతి", "lamp"],
-["వెలుగు", "కాంతి, ప్రకాశం", "light"],
-["చీకటి", "తమస్సు, అంధకారం", "darkness"],
-["వాన", "వర్షం, జల్లు", "rain"],
-["మబ్బు", "మేఘం, ఘనం", "cloud"],
-["ఉరుము", "గర్జన, మేఘాల గంభీర నాదం", "thunder"],
-["మెరుపు", "తటిల్లత, విద్యుల్లత", "lightning"],
-["చలి", "శీతం, చల్లదనం", "cold"],
-["వేడి", "ఉష్ణం, తాపం", "heat"],
-["వేసవి", "గ్రీష్మం, ఎండకాలం", "summer"],
-["పండుగ", "ఉత్సవం, వేడుక", "festival"],
-["పెళ్లి", "వివాహం, పరిణయం", "wedding"],
-["జాతర", "తిరునాళ్లు, గ్రామదేవత ఉత్సవం", "village fair"],
-["దేవుడు", "భగవంతుడు, ఈశ్వరుడు", "god"],
-["గుడి", "దేవాలయం, ఆలయం", "temple"],
-["పూజ", "అర్చన, ఆరాధన", "worship"],
-["ధర్మం", "నీతి, ఆచరించవలసిన నియమం", "righteousness, duty"],
+["ప్రేమ", "అనురాగం, ప్రణయం", "love"],
 ["సత్యం", "నిజం, వాస్తవం", "truth"],
-["అబద్ధం", "అసత్యం, కల్ల", "a lie"],
-["మాట", "పలుకు, వచనం", "speech, word"],
-["చదువు", "విద్య, అధ్యయనం", "study, education"],
-["జ్ఞానం", "ఎరుక, తెలుసుకున్న విషయాల సారం", "knowledge, wisdom"],
-["తెలివి", "బుద్ధి, మేధ, ప్రజ్ఞ", "intelligence"],
-["బలం", "శక్తి, సత్తువ", "strength"],
-["ధైర్యం", "దిటవు, సాహసం", "courage"],
 ["శాంతి", "ప్రశాంతత, నెమ్మది", "peace"],
-["మౌనం", "మాటలు లేని స్థితి", "silence"],
-["ఆకలి", "క్షుత్తు, తిండి కోసం కలిగే తపన", "hunger"],
-["రుచి", "రసం, స్వాదు", "taste"],
-["వాసన", "గంధం, పరిమళం", "smell"],
-["శబ్దం", "ధ్వని, సవ్వడి", "sound"],
-["సమయం", "కాలం, వేళ", "time"],
-["రోజు", "దినం, వాసరం", "day"],
-["రాత్రి", "రేయి, నిశి, రజని", "night"],
-["పగలు", "పగటి సమయం, వెలుతురు ఉండే వేళ", "daytime"],
+["ధైర్యం", "దిటవు, సాహసం", "courage"],
+["విజయం", "గెలుపు, జయం", "victory"],
+["బంగారం", "స్వర్ణం, కనకం", "gold"],
+["పండుగ", "ఉత్సవం, వేడుక", "festival"],
 ["ఉదయం", "ప్రభాతం, తెల్లవారు సమయం", "morning"],
-["సాయంత్రం", "సంధ్య, సాయం", "evening"],
-["ఏడాది", "పన్నెండు నెలల కాలం, వత్సరం", "year"],
-["నెల", "మాసం", "month"],
-["వారం", "ఏడు రోజుల కాలం, సప్తాహం", "week"],
-["తీరం", "ఒడ్డు, తటం", "shore"],
-["ద్వీపం", "నీటి మధ్యలో ఉండే భూభాగం, దీవి", "island"],
-["లోయ", "పర్వతాల నడుమ లోతైన ప్రదేశం", "valley"],
-["గుహ", "కందరం, సహజంగా ఏర్పడిన రాతి బిలం", "cave"],
-["ఎడారి", "మరుభూమి, ఇసుక నేల", "desert"],
-["పొలం", "చేను, క్షేత్రం", "field"],
-["రైతు", "కర్షకుడు, సేద్యగాడు", "farmer"],
-["పంట", "దిగుబడి, సస్యం", "crop, harvest"],
-["విత్తనం", "బీజం", "seed"],
-["నాగలి", "హలం, సాగు చేసే ఇనుప కొనగల కర్ర", "plough"],
-["ఎద్దు", "వృషభం, బసవన్న", "bull, ox"],
-["బావి", "కూపం, నుయ్యి", "well"],
-["చెరువు", "కొలను, తటాకం", "pond, tank"],
-["కాలువ", "సాగునీటిని తీసుకెళ్లే మార్గం", "canal"],
-["వంట", "పాకం, భోజన తయారీ", "cooking"],
-["కుండ", "ఘటం, మట్టి పాత్ర", "clay pot"],
-["చెంబు", "నీళ్లు పట్టే చిన్న పాత్ర", "small water vessel"],
-["గరిటె", "వండేటప్పుడు కలపడానికి, వడ్డించడానికి వాడేది", "ladle"],
-["పొయ్యి", "కట్టెలు కాల్చి వండే చోటు", "hearth, stove"],
-["చిత్రకారుడు", "రంగులతో రూపాలు సృష్టించే కళాకారుడు", "painter, artist"],
-["వ్యంగ్యం", "చమత్కారంగా చేసే విమర్శ, పరిహాసం", "satire"],
-["రాజకీయం", "పాలనా అధికారం కోసం సాగే పోరు", "politics"],
-["సమాజం", "ప్రజలందరి సముదాయం, లోకం", "society"],
-["పదకేళి", "మాటలతో చేసే చమత్కారం, శబ్దక్రీడ", "wordplay"],
-["చిత్రణ", "చిత్రించడం, గీసి చూపడం", "portrayal, depiction"],
-["కలువకంటి", "కలువ వంటి కన్నులు కలది, స్త్రీ", "Lotus-eyed woman"],
-["చిరుజల్లు", "సన్నని వాన, తుంపర వర్షం", "Light drizzle, gentle shower"],
-["వేగుచుక్క", "తెల్లవారుజామున కనిపించే శుక్రగ్రహం", "Morning star, Venus"],
-["మరుమల్లె", "సువాసనగల ఒక రకమైన మల్లెపువ్వు", "Fragrant wild jasmine"],
-["పాలసంద్రం", "క్షీరసాగరం, విష్ణువు నివాస స్థలం", "Ocean of milk"],
-["అలకనంద", "గంగానదికి మరొక పేరు, పవిత్ర నది", "Sacred tributary of Ganga"],
-["మధుమాసం", "వసంత ఋతువు, చైత్ర వైశాఖ మాసాలు", "Spring season"],
-["నవనీతం", "తాజా వెన్న, మృదువైనది", "Fresh butter"],
-["కువలయం", "నల్లకలువ, భూమండలం", "Blue water lily; the globe"],
-["సుధాకరుడు", "చంద్రుడు, అమృత కిరణుడు", "The Moon"],
-["దినకరుడు", "సూర్యుడు, భాస్కరుడు", "The Sun"],
-["వనమాలి", "శ్రీకృష్ణుడు, పూలమాల ధరించినవాడు", "Lord Krishna"],
-["శశిధరుడు", "శివుడు, చంద్రుని ధరించినవాడు", "Lord Shiva"],
-["గజాననుడు", "వినాయకుడు, ఏనుగు ముఖము కలవాడు", "Lord Ganesha"],
-["రత్నాకరం", "సముద్రం, రత్నాలకు నిలయం", "The ocean, mine of gems"],
-["పద్మాకరం", "తామరకొలను, పద్మాల సరస్సు", "Lotus pond"],
-["హరివిల్లు", "ఇంద్రధనుస్సు, వానవిల్లు", "Rainbow"],
-["చిరునవ్వు", "మందహాసం, చిరుదరహాసం", "Gentle smile"],
-["తెమ్మెర", "చల్లని పిల్లగాలి, మలయమారుతం", "Cool gentle breeze"],
-["నెచ్చెలి", "ప్రాణస్నేహితురాలు, సఖి", "Dear female friend, confidante"],
-["నెలవంక", "బాలచంద్రుడు, అర్ధచంద్రుడు", "Crescent moon"],
-["ఏరువాక", "తొలకరి వానలతో ప్రారంభమయ్యే వ్యవసాయ పండుగ", "First ploughing festival of farmers"],
-["తూనీగ", "రెక్కలతో ఎగిరే ఒక అందమైన కీటకం", "Dragonfly"],
-["విరిబోణి", "పూలవంటి శరీరం కల అందమైన స్త్రీ", "Graceful woman"],
-["కౌముది", "వెన్నెల, చంద్రిక", "Moonlight"],
-["వెన్నెల", "చంద్రుని కాంతి, చంద్రిక", "Moonlight"],
-["తటాకం", "చెరువు, కొలను, సరస్సు", "Pond, lake, tank"],
-["విహంగం", "పక్షి, ఖగం, పిట్ట", "Bird"],
-["అంబుధి", "సముద్రం, కడలి, సాగరం", "Ocean, sea"],
-["గవాక్షం", "కిటికీ, ఇంటి వెలుతురు రంధ్రం", "Window, air-hole"],
-["మందారం", "ఎర్రని పూల చెట్టు, దేవతా వృక్షం", "Hibiscus flower"],
-["కస్తూరి", "జింక నాభి నుండి వచ్చే సుగంధ ద్రవ్యం", "Musk perfume"],
-["కదంబం", "ఒక సుగంధ వృక్షం, సమూహం", "Kadamba tree; mixture"],
-["మకరందం", "పూలలోని తేనె, మధువు", "Flower nectar"],
-["కళావతి", "కళలలో నేర్పరియైన స్త్రీ", "Artistic, accomplished woman"],
-["రాజహంస", "తెల్లని హంస, శ్రేష్ఠమైన హంస", "Royal white swan"],
-["నవరత్నం", "తొమ్మిది రకాల విలువైన మణులు", "Nine precious gems"],
-["వనవాసం", "అడవిలో నివసించడం", "Exile in the forest"],
-["అనురాగం", "ప్రేమ, వాత్సల్యం, ఆప్యాయత", "Affection, love"],
-["అభిమానం", "గౌరవం, ప్రేమ, ఆత్మగౌరవం", "Self-respect, fondness"],
-["అవకాశం", "సమయం, వీలు, తరుణం", "Opportunity, chance"],
-["ఉపకారం", "సహాయం, మేలు చేయడం", "Help, favour, kindness"],
-["పరిమళం", "మంచి సువాసన, తావి", "Fragrance, aroma"],
-["పరవశం", "ఆనందంతో తన్మయత్వం చెందడం", "Ecstasy, rapture"],
-["నమస్కారం", "వందనం, దండం పెట్టడం", "Salutation, greeting"],
-["సంతోషం", "ఆనందం, హర్షం, ఉల్లాసం", "Happiness, joy"],
-["సందేశం", "వార్త, కబురు, సమాచారం", "Message, news"],
-["సహవాసం", "స్నేహం, కలిసి ఉండటం", "Companionship, company"],
-["కళ్యాణం", "వివాహం, శుభం, మంగళం", "Marriage; auspiciousness"],
-["మంగళం", "శుభం, క్షేమం", "Auspiciousness, welfare"],
-["ఆనందం", "సంతోషం, సమ్మోదం", "Bliss, delight"],
-["ఆభరణం", "నగ, అలంకారం, భూషణం", "Ornament, jewel"],
-["ఆలయం", "గుడి, దేవాలయం, మందిరం", "Temple, shrine"],
-["ఆహారం", "భోజనం, తిండి, అన్నం", "Food, meal"],
-["ఇంద్రధనుస్సు", "వానవిల్లు", "Rainbow"],
-["ఉద్యానం", "పూలతోట, ఉద్యానవనం", "Garden, park"],
-["ఉత్సాహం", "హుషారు, ఆసక్తి, ఉల్లాసం", "Enthusiasm, zeal"],
-["కల్పవృక్షం", "కోరిన కోర్కెలు తీర్చే దేవతా వృక్షం", "Wish-fulfilling celestial tree"],
-["కామధేనువు", "కోరినది ఇచ్చే దేవతా గోవు", "Wish-fulfilling sacred cow"],
-["కీర్తన", "భక్తి గీతం, స్తోత్రం", "Devotional song, hymn"],
-["చందనం", "మంచిగంధం, శ్రీగంధం", "Sandalwood paste"],
-["జలపాతం", "కొండపై నుండి దూకే నీటి ధార", "Waterfall"],
-["తారక", "నక్షత్రం, చుక్క", "Star"],
-["దీపావళి", "దీపాల వరుసల పండుగ", "Festival of lights"],
-["నవరాత్రి", "తొమ్మిది రాత్రుల దేవీ పండుగ", "Nine-night festival"],
-["పారిజాతం", "రాత్రి పూచే సుగంధ పుష్పం", "Night-flowering coral jasmine"],
-["ప్రభాతం", "ఉదయం, వేకువ, ప్రాతఃకాలం", "Dawn, morning"],
-["మహోత్సవం", "గొప్ప వేడుక, పెద్ద పండుగ", "Grand festival"],
-["యమునా", "ఒక పవిత్ర నది, కాళింది", "River Yamuna"],
-["రథయాత్ర", "దేవుని రథం ఊరేగింపు", "Chariot procession"],
-["లక్ష్మీ", "సంపదల దేవత, శ్రీదేవి", "Goddess of wealth"],
-["వసంతం", "పూలు పూచే ఋతువు", "Spring season"],
-["శరత్కాలం", "వెన్నెల కాచే నిర్మలమైన ఋతువు", "Autumn season"],
-["సరస్వతి", "చదువుల తల్లి, వాగ్దేవి", "Goddess of learning"],
-["సువర్ణం", "బంగారం, హేమం", "Gold"],
-["హరిచందనం", "దేవలోకపు గంధపు చెట్టు", "Celestial sandalwood"],
-["పార్వతి", "శివుని భార్య, గౌరి, హైమవతి", "Goddess Parvati"],
-["కమలం", "తామరపువ్వు, పద్మం, అరవిందం", "Lotus flower"],
-["గగనం", "ఆకాశం, నింగి, మిన్ను", "Sky, space"],
-["జలధి", "సముద్రం, కడలి, వార్ధి", "Ocean, sea"],
-["ఆమని", "వసంత ఋతువు, చిగురుటాకుల కాలం", "Springtime"],
-["చెలిమి", "స్నేహం, మైత్రి, నెయ్యం", "Friendship"],
-["కోవెల", "దేవాలయం, గుడి, మందిరం", "Temple"],
-["మేలిమి", "స్వచ్ఛమైన బంగారం, శ్రేష్ఠం", "Pure gold; excellence"],
-["నయనం", "కన్ను, నేత్రం, లోచనం", "Eye"],
-["వదనం", "ముఖం, ఆననం, మోము", "Face"],
-["చరణం", "పాదం, అడుగు; పాటలోని భాగం", "Foot; stanza of a song"],
-["కవచం", "యుద్ధంలో ధరించే రక్షణ తొడుగు", "Armour, shield"],
-["తిలకం", "నుదుట పెట్టుకునే బొట్టు", "Forehead mark"],
-["పవనం", "గాలి, వాయువు, సమీరం", "Wind, breeze"],
-["సలిలం", "నీరు, జలం, ఉదకం", "Water"],
-["కుసుమం", "పువ్వు, పుష్పం, విరి", "Flower"],
-["తరువు", "చెట్టు, వృక్షం, భూరుహం", "Tree"],
-["గిరిజ", "పార్వతి, పర్వత పుత్రిక", "Daughter of mountain, Parvati"],
-["వనజ", "తామరపువ్వు, లక్ష్మీదేవి", "Lotus-born, Lakshmi"],
-["జలజ", "పద్మం, నీటిలో పుట్టినది", "Lotus"],
-["అమృతం", "సుధ, దేవతల పానీయం", "Nectar of immortality"],
-["కనకం", "బంగారం, పసిడి", "Gold"],
-["రజతం", "వెండి, రూపు", "Silver"],
-["పగడం", "సముద్రంలో దొరికే ఎర్రని రత్నం", "Coral"],
-["వజ్రం", "అత్యంత కఠినమైన విలువైన రత్నం", "Diamond"],
-["నీలం", "నీలిరంగు రత్నం, ఇంద్రనీలం", "Sapphire; blue"],
-["మరకతం", "పచ్చరత్నం, గరుడపచ్చ", "Emerald"],
-["మాణిక్యం", "ఎర్రని శ్రేష్ఠమైన రత్నం", "Ruby"],
-["గోమేధికం", "నవరత్నాలలో ఒక రత్నం", "Hessonite garnet"],
-["వైడూర్యం", "పిల్లికన్ను రత్నం", "Cat's eye gem"],
-["పుష్పం", "పువ్వు, సుమం", "Flower"],
-["ఫలం", "పండు, కాయ; ప్రయోజనం", "Fruit; result"],
-["పత్రం", "ఆకు, దళం; ఉత్తరం", "Leaf; letter"],
-["శాఖ", "కొమ్మ, విభాగం", "Branch"],
-["మూలం", "వేరు, ఆధారం, మొదలు", "Root, origin"],
-["బీజం", "విత్తనం, గింజ", "Seed"],
-["అంకురం", "మొలక, చిగురు", "Sprout, shoot"],
-["పల్లవం", "లేత చిగురుటాకు", "Tender young leaf"],
-["మంజరి", "పూలగుత్తి, చిగురు", "Cluster of blossoms"],
-["లత", "తీగ, వల్లరి", "Creeper, vine"],
-["వనం", "అడవి, తోట, కాననం", "Forest, grove"],
-["సరస్సు", "కొలను, తటాకం", "Lake"],
-["కడలి", "సముద్రం, సాగరం", "Sea, ocean"],
-["అల", "తరంగం, కెరటం", "Wave"],
-["కెరటం", "సముద్రపు అల, తరంగం", "Sea wave, billow"],
-["నురుగు", "ఫేనం, నీటి బుడగల సమూహం", "Foam, froth"],
-["మేఘం", "మబ్బు, జలదం, వారిదం", "Cloud"],
-["వర్షం", "వాన, వృష్టి", "Rain"],
-["మంచు", "హిమం, తుషారం", "Snow, dew, mist"],
-["ఎండ", "సూర్యరశ్మి, ఆతపం", "Sunshine, heat"],
-["నీడ", "ఛాయ, ప్రతిబింబం", "Shadow, shade"],
-["వెలుతురు", "కాంతి, ప్రకాశం, ఉజ్వలం", "Light, brightness"],
-["కిరణం", "వెలుగు రేఖ, మయూఖం", "Ray of light"],
-["గ్రహం", "సూర్యుని చుట్టూ తిరిగే ఖగోళ పిండం", "Planet"],
-["నిప్పు", "అగ్ని, అనలం, వహ్ని", "Fire"],
-["మట్టి", "మృత్తిక, నేల", "Soil, clay, earth"],
-["రాయి", "శిల, పాషాణం, ఉపలం", "Stone, rock"],
-["ఇసుక", "సైకతం, రేణువు", "Sand"],
-["ధూళి", "దుమ్ము, పరాగం", "Dust, pollen"],
-["పొగ", "ధూమం", "Smoke"],
-["బూడిద", "భస్మం, విభూతి", "Ash"],
-["నిప్పుకణిక", "నిప్పురవ్వ", "Spark of fire"],
-["ఆట", "క్రీడ, వినోదం, కేళి", "Play, game, sport"],
-["బాట", "దారి, మార్గం, పథం", "Path, road, way"],
-["తోట", "ఉద్యానం, ఆరామం", "Garden, orchard"],
-["పేట", "పట్టణ భాగం, వీధి", "Locality, town quarter"],
-["సంత", "వారపు అంగడి, బజారు", "Weekly market, fair"],
-["జంట", "యుగళం, దంపతులు, జత", "Pair, couple"],
-["మంట", "జ్వాల, అగ్నిశిఖ", "Flame, blaze"],
-["కంటకం", "ముల్లు, ఆటంకం", "Thorn; obstacle"],
-["బంధం", "కట్టు, అనుబంధం, స్నేహం", "Bond, tie, relationship"],
-["గంధం", "సువాసన, చందనం", "Scent, sandalwood"],
-["అందం", "సౌందర్యం, సొగసు, రూపం", "Beauty, grace"],
-["చందం", "విధం, రీతి, పద్ధతి", "Manner, way, style"],
-["మందం", "నెమ్మది, చురుకు లేనితనం", "Slowness, dullness"],
-["వేగం", "త్వర, వడి, జవం", "Speed, velocity"],
-["రాగం", "సంగీత స్వర రచన; అనురాగం", "Musical melody; affection"],
-["తాళం", "లయ; గడియ వేసే సాధనం", "Musical rhythm; lock"],
-["గానం", "పాడటం, సంగీతం", "Singing, music"],
-["శిల్పం", "రాతిపై చెక్కిన ప్రతిమ", "Sculpture"],
-["వర్ణం", "రంగు, అక్షరం", "Colour; letter"],
-["కావ్యం", "గ్రంథం, మహాకవి రచన", "Poetic composition, epic"],
-["శాస్త్రం", "విజ్ఞాన గ్రంథం, సిద్ధాంతం", "Science, scripture"],
-["విద్య", "చదువు, జ్ఞానం, కళ", "Education, knowledge"],
-["బుద్ధి", "తెలివి, మతి, మేధస్సు", "Intellect, wisdom"],
-["భక్తి", "దైవప్రేమ, శ్రద్ధ", "Devotion, piety"],
-["ముక్తి", "మోక్షం, విడుదల", "Liberation, salvation"],
-["శక్తి", "బలం, సామర్థ్యం", "Strength, power"],
-["యుక్తి", "ఉపాయం, నేర్పు, తెలివి", "Tact, clever device"],
-["కీర్తి", "యశస్సు, పేరుప్రఖ్యాతులు", "Fame, glory"],
-["స్ఫూర్తి", "ప్రేరణ, ఉత్సాహం", "Inspiration"],
-["మూర్తి", "విగ్రహం, రూపం, స్వరూపం", "Idol, form, figure"],
-["కర్మ", "పని, క్రియ, విధి", "Action, deed, destiny"],
-["నిత్యం", "ఎల్లప్పుడూ, ప్రతిరోజూ", "Always, daily, eternal"],
-["పుణ్యం", "సుకృతం, మంచి పని ఫలం", "Virtue, religious merit"],
-["పాపం", "దుష్కృతం, అపరాధం", "Sin, evil deed"],
-["దానం", "ఈవి, వితరణ", "Charity, donation"],
-["ధ్యానం", "ఏకాగ్రతతో భగవచ్చింతన", "Meditation"],
-["స్నానం", "మజ్జనం, జలకాలాడటం", "Bath, ablution"],
-["పానం", "తాగడం, పానీయం", "Drinking, beverage"],
-["యానం", "ప్రయాణం, వాహనం", "Journey, vehicle"],
-["స్థానం", "చోటు, నెలవు, పదవి", "Place, position"],
-["మానం", "గౌరవం, కొలత", "Honour, respect; measure"],
-["ప్రాణం", "జీవం, ఊపిరి", "Life, breath"],
-["త్రాణం", "రక్షణ, బలం, ఓపిక", "Protection, strength"],
-["బాణం", "అంబు, శరం, వింటి నుండి వేసేది", "Arrow"],
-["ఖడ్గం", "కత్తి, కరవాలం", "Sword"],
-["శంఖం", "పాంచజన్యం, పూజలో ఊదేది", "Conch shell"],
-["గద", "భీముని ఆయుధం", "Mace, club"],
-["ధనుస్సు", "విల్లు, కోదండం", "Bow"],
-["రథం", "తేరు, అరిందమం", "Chariot"],
-["గజం", "ఏనుగు, కరి, హస్తి", "Elephant"],
-["అశ్వం", "గుర్రం, తురగం, హయం", "Horse"],
-["కోకిల", "పికం, వసంత గాయని", "Cuckoo"],
-["పావురం", "కపోతం, శాంతి పక్షి", "Pigeon, dove"],
-["గరుడ", "విష్ణువు వాహనం, పక్షిరాజు", "Eagle, Garuda"],
-["తుమ్మెద", "భ్రమరం, మధుపం", "Black bumblebee"],
-["సీతాకోక", "రంగురంగుల రెక్కల పురుగు", "Butterfly"],
-["తాబేలు", "కూర్మం, కచ్ఛపం", "Tortoise, turtle"],
-["దూడ", "ఆవు పిల్ల, వత్సం", "Calf"],
-["బెల్లం", "గుడం, చెరకు రసంతో చేసేది", "Jaggery"],
-["ఉప్పు", "లవణం", "Salt"],
-["తీపి", "మధురం, తియ్యదనం", "Sweetness"],
-["వగరు", "కషాయ రుచి, ఉసిరి రుచి", "Astringency"],
-["దాహం", "దప్పిక, తృష్ణ", "Thirst"],
-["నిరాశ", "ఆశకు వ్యతిరేకం, నైరాశ్యం", "Despair, hopelessness"],
-["కరుణ", "దయ, జాలి, కనికరం", "Compassion, mercy"],
-["క్షమ", "ఓర్పు, సహనం, మన్నింపు", "Forgiveness, patience"],
-["గర్వం", "అహంకారం, పొగరు", "Pride, arrogance"],
-["వినయం", "అణకువ, మర్యాద", "Humility, modesty"],
-["వరం", "అనుగ్రహం, దీవెన", "Boon, blessing"],
-["చెవి", "కర్ణం, శ్రోత్రం", "Ear"],
-["మెడ", "కంఠం, గ్రీవం", "Neck"],
-["నడుము", "కటి, మధ్యభాగం", "Waist"],
-["గోరు", "నఖం", "Fingernail"],
-["పెదవి", "ఓష్ఠం", "Lip"],
-["నుదురు", "లలాటం, ఫాలం", "Forehead"],
-["భుజం", "స్కంధం", "Shoulder"],
-["ఎముక", "అస్థి", "Bone"],
-["చర్మం", "తోలు, త్వచం", "Skin"],
-["గోడ", "కుడ్యం, ప్రహరీ", "Wall"],
-["గది", "అర, నివాస భాగం", "Room"],
-["మంచం", "పర్యంకం, పడక", "Cot, bed"],
-["కుర్చీ", "ఆసనం", "Chair"],
-["బల్ల", "పీట, మేజా", "Bench, table"],
-["గిన్నె", "పాత్ర, కంచం", "Bowl, cup"],
-["కత్తి", "ఖడ్గం, అసి", "Knife, sword"],
-["సూది", "కుట్టు సాధనం", "Needle"],
-["దారం", "సూత్రం, తంతువు", "Thread"],
-["బట్ట", "వస్త్రం, అంబరం, చీర", "Cloth, garment"],
-["పట్టు", "కౌశేయం, పట్టువస్త్రం", "Silk"],
-["నూలు", "పత్తి దారం", "Cotton yarn"],
-["పత్తి", "తంతి, కర్పాసం", "Cotton"],
-["తల్లి", "అమ్మ, మాత, జనని", "Mother"],
-["తండ్రి", "నాన్న, పిత, జనకుడు", "Father"],
-["తాత", "పితామహుడు, మాతామహుడు", "Grandfather"],
-["అమ్మమ్మ", "తల్లి యొక్క తల్లి", "Maternal grandmother"],
-["నాయనమ్మ", "తండ్రి యొక్క తల్లి", "Paternal grandmother"],
-["భార్య", "పత్ని, ఇల్లాలు, అర్ధాంగి", "Wife"],
-["భర్త", "పతి, నాథుడు, మగడు", "Husband"],
-["బిడ్డ", "సంతానం, శిశువు, పాప", "Child, baby"],
-["మంత్రి", "అమాత్యుడు, సచివుడు", "Minister"],
-["ఋషి", "ముని, తపస్వి", "Sage, seer"],
-["జపం", "మంత్రోచ్చారణ", "Chanting prayer"],
-["తపస్సు", "తపం, కఠోర సాధన", "Penance, austerity"],
-["యజ్ఞం", "యాగం, క్రతువు", "Sacrificial ritual"],
-["వేదం", "శ్రుతి, ఆమ్నాయం", "Sacred scripture, Veda"],
-["మంత్రం", "పవిత్ర వాక్కు", "Sacred chant, hymn"],
-["తంత్రం", "ఉపాయం, విద్య", "Technique, strategy"],
-["యంత్రం", "పరికరం, సాధనం", "Machine, device"],
-["సిరా", "మషి, కలంలో నింపేది", "Ink"],
-["అంకె", "సంఖ్య", "Number, digit"],
-["లెక్క", "గణితం, పరిమాణం", "Calculation, math"],
-["రుణం", "అప్పు, బాకీ", "Debt, loan"],
-["లాభం", "ఆదాయం, ప్రయోజనం", "Profit, gain"],
-["నష్టం", "హాని, లోటు", "Loss, damage"],
-["వెల", "ధర, మూల్యం", "Price, value"],
-["తూకం", "బరువు కొలత", "Weight, weighing"],
-["బరువు", "భారం", "Heaviness, load"],
-["తేలిక", "లఘువు, సులభం", "Lightness; easy"],
-["పొడవు", "దీర్ఘం, నిడివి", "Length"],
-["వెడల్పు", "విస్తారం, అడ్డం కొలత", "Width, breadth"],
-["ఎత్తు", "ఉన్నతి, ఔన్నత్యం", "Height"],
-["లోతు", "గంభీరం, అగాధం", "Depth"],
-["నలుపు", "కృష్ణ వర్ణం, చీకటి రంగు", "Black colour"],
-["తెలుపు", "శ్వేతం, ధవళం", "White colour"],
-["ఎరుపు", "రక్త వర్ణం, అరుణం", "Red colour"],
-["పసుపు", "హరిద్ర, పీత వర్ణం", "Yellow; turmeric"],
-["పచ్చ", "హరిత వర్ణం, ఆకుపచ్చ", "Green colour"],
-["రేయి", "రాత్రి, నిశీధి", "Night"],
-["సంధ్య", "సాయంకాలం, పొద్దుగూకే వేళ", "Twilight, evening"],
-["వేళ", "సమయం, కాలం, ఘడియ", "Time, hour"],
-["యుగం", "సుదీర్ఘ కాలం", "Era, age, epoch"],
-["క్షణము", "రెప్పపాటు కాలం", "Moment, instant"],
-["వయస్సు", "ప్రాయం, ఈడు", "Age"],
-["బాల్యం", "చిన్నతనం, పసితనం", "Childhood"],
-["వార్ధక్యం", "ముసలితనం, వృద్ధాప్యం", "Old age"],
-["తూర్పు", "ప్రాచి, సూర్యుడు ఉదయించే దిక్కు", "East"],
-["పడమర", "ప్రతీచి, పశ్చిమం", "West"],
-["ఉత్తరం", "ఉదీచి; లేఖ", "North; letter"],
-["దక్షిణం", "అవాచి, దక్షిణ దిక్కు", "South"],
-["దిక్కు", "దిశ, ఆశ్రయం", "Direction; refuge"],
-["మూల", "కోణం, చివర", "Corner"],
-["నడుమ", "మధ్యలో", "In the middle"],
-["పైన", "మీద, ఊర్ధ్వం", "Above, on top"],
-["వెనుక", "పశ్చాద్భాగం, తర్వాత", "Behind, back"],
-["కుడి", "దక్షిణ భాగం, కుడి వైపు", "Right side"],
-["ఎడమ", "వామ భాగం, ఎడమ వైపు", "Left side"],
-["దగ్గర", "సమీపం, చేరువ", "Near, close"],
-["దూరం", "ఎడబాటు, సుదూరం", "Distance, far"],
-["లోపల", "అంతర్భాగం", "Inside"],
-["బయట", "వెలుపల, బాహ్యం", "Outside"],
-["ఖాళీ", "శూన్యం, రిక్తం", "Empty, vacant"],
-["కొత్త", "నూతనం, నవీనం", "New, fresh"],
-["పాత", "పురాతనం, జీర్ణం", "Old, ancient"],
-["పెద్ద", "మహా, బృహత్, విశాలం", "Big, large, elder"],
-["చిన్న", "అల్పం, సూక్ష్మం, లేత", "Small, little, young"],
-["మంచి", "శుభం, ఉత్తమం, సద్గుణం", "Good, virtuous"],
-["చెడు", "అశుభం, దుష్టం", "Bad, evil"],
-["గట్టి", "దృఢం, కఠినం", "Hard, strong, firm"],
-["మెత్త", "మృదువు, కోమలం", "Soft, tender"],
-["తడి", "ఆర్ద్రం, చెమ్మ", "Wetness, damp"],
-["పొడి", "శుష్కం, చూర్ణం", "Dry; powder"],
-["బలహీనం", "నీరసం, దుర్బలం", "Weakness"],
-["ఆరోగ్యం", "స్వస్థత, క్షేమం", "Health"],
-["రోగం", "వ్యాధి, జబ్బు", "Disease, illness"],
-["మందు", "ఔషధం", "Medicine"],
-["విషం", "గరళం, హాలాహలం", "Poison, venom"],
-["సాయం", "సహాయం, తోడ్పాటు", "Help, assistance"],
-["ద్రోహం", "నమ్మకద్రోహం, అపకారం", "Betrayal, treachery"],
-["మోసం", "వంచన, కపటం", "Deceit, fraud"],
-["న్యాయం", "ధర్మం, నీతి", "Justice, fairness"],
-["అన్యాయం", "అధర్మం, అక్రమం", "Injustice"],
-["గెలుపు", "విజయం, జయం", "Victory, win"],
-["స్నేహం", "మైత్రి, చెలిమి", "Friendship"],
-["వైరం", "శత్రుత్వం, పగ", "Enmity, hostility"],
-["ద్వేషం", "అసూయ, పగ", "Hatred, malice"],
-["దయ", "కరుణ, కృప", "Kindness, mercy"],
-["క్రూరం", "కఠినం, నిర్దయ", "Cruel, fierce"],
-["ధీరుడు", "వీరుడు, శూరుడు", "Brave hero"],
-["పిరికి", "భయస్థుడు, భీరువు", "Cowardly, timid"],
-["దాత", "దానం చేసేవాడు, వదాన్యుడు", "Donor, philanthropist"],
-["లోభి", "పిసినారి, కృపణుడు", "Miser"],
-["జ్ఞాని", "విద్వాంసుడు, పండితుడు", "Wise person, scholar"],
-["మూర్ఖుడు", "అవివేకి, అజ్ఞాని", "Fool, ignorant person"],
-["శుభం", "మంగళం, మంచి", "Auspicious, good"],
-["తామర", "కమలం, పద్మం, నీటిలో పూచే పువ్వు", "lotus"],
-["కలువ", "కుముదం, వెన్నెలలో వికసించే పువ్వు", "water lily"],
-["మల్లె", "మల్లిక, తెల్లని సువాసనగల పువ్వు", "jasmine"],
-["సంపెంగ", "చంపకం, బంగారు రంగు సువాసన పువ్వు", "champaka flower"],
-["గులాబీ", "ముళ్లు గల అందమైన సుగంధ పుష్పం", "rose"],
-["తులసి", "బృంద, ఇంట్లో పూజించే పవిత్ర మొక్క", "holy basil"],
-["వేప", "నింబ వృక్షం, చేదు ఆకులు గల ఔషధ చెట్టు", "neem tree"],
-["రావి", "అశ్వత్థ వృక్షం, పవిత్రమైన పెద్ద చెట్టు", "peepal tree"],
-["మర్రి", "వట వృక్షం, ఊడలు దిగే మహావృక్షం", "banyan tree"],
-["మామిడి", "ఆమ్రం, ఫలరాజు", "mango"],
-["కొబ్బరి", "నారికేళం, కల్పవృక్ష ఫలం", "coconut"],
-["అరటి", "కదళీ ఫలం", "banana"],
-["దానిమ్మ", "దాడిమ ఫలం, ఎర్రని గింజల పండు", "pomegranate"],
-["ద్రాక్ష", "తీపి గుత్తులుగా కాసే పండు", "grapes"],
-["పనస", "కంటక ఫలం, పెద్ద ముళ్ల పండు", "jackfruit"],
-["జామ", "జామకాయ, ఆకుపచ్చ తోలు గల పండు", "guava"],
-["నిమ్మ", "జంబీరం, పుల్లని రసం గల కాయ", "lemon, lime"],
-["చింత", "తింత్రిణి, పుల్లని కాయలు కాసే చెట్టు", "tamarind"],
-["వెదురు", "వేణువు తయారీకి వాడే పొడవైన గడ్డి జాతి మొక్క", "bamboo"],
-["కుంకుమ", "నుదుట ధరించే ఎర్రని పొడి", "vermilion, kumkum"],
-["కర్పూరం", "హారతికి వాడే తెల్లని సుగంధ ద్రవ్యం", "camphor"],
-["అగరుబత్తి", "ధూపం వేయడానికి వెలిగించే సుగంధ పుల్ల", "incense stick"],
-["హారతి", "దేవునికి వెలుగుతో ఇచ్చే నీరాజనం", "camphor flame offering"],
-["నైవేద్యం", "దేవునికి సమర్పించే ఆహార పదార్థం", "sacred food offering"],
-["ప్రసాదం", "పూజ తర్వాత పంచే పవిత్ర ఆహారం", "blessed offering"],
-["స్తోత్రం", "భగవంతుని కీర్తించే పద్యం", "hymn of praise"],
-["భజన", "బృందంగా కలిసి పాడే భక్తి గీతం", "group devotional singing"],
-["తీర్థం", "పుణ్యక్షేత్రం, పవిత్ర జలం", "sacred water, pilgrimage site"],
-["యాత్ర", "ప్రయాణం, తీర్థసందర్శనం", "journey, pilgrimage"],
-["ప్రయాణం", "ఒక చోట నుండి మరో చోటుకు వెళ్లడం", "travel"],
-["అతిథి", "ఇంటికి వచ్చే కొత్త వ్యక్తి, అభ్యాగతుడు", "guest"],
-["ఆతిథ్యం", "అతిథులకు చేసే మర్యాద, సత్కారం", "hospitality"],
-["మర్యాద", "గౌరవం, సత్కారం", "respect, courtesy"],
-["గౌరవం", "సన్మానం, ఆదరం", "honour, esteem"],
-["అహంకారం", "గర్వం, తలపొగరు", "ego, arrogance"],
-["అసూయ", "ఈర్ష్య, ఎదుటివారి సుఖం చూసి ఓర్వలేనితనం", "jealousy, envy"],
-["ఓర్పు", "సహనం, తాళుకొనే గుణం", "patience, endurance"],
-["త్యాగం", "ఇతరుల కోసం తనది వదులుకోవడం", "sacrifice"],
-["ధర్మశాల", "యాత్రికులు ఉచితంగా విశ్రాంతి తీసుకునే భవనం", "rest house for travellers"],
-["సత్రం", "బాటసారులకు భోజనం, బస ఇచ్చే చోటు", "choultry, inn"],
-["అంగడి", "దుకాణం, సరుకులు అమ్మే చోటు", "shop, store"],
-["వ్యాపారం", "వర్తకం, క్రయవిక్రయాలు", "trade, business"],
-["అప్పు", "ఋణం, తిరిగి చెల్లించాల్సిన సొమ్ము", "debt, loan"],
-["వడ్డీ", "అప్పుపై అదనంగా చెల్లించే సొమ్ము", "interest on loan"],
-["సంఖ్య", "అంకె, గణన ప్రమాణం", "number"],
-["శూన్యం", "సున్నా, ఏమీ లేని స్థితి", "zero, void"],
-["అనంతం", "అంతం లేనిది, ఎల్లలు లేనిది", "infinite, endless"],
-["ఆకాశవాణి", "రేడియో ప్రసార సంస్థ, దివ్యవాణి", "radio, celestial voice"],
-["వార్త", "సమాచారం, కబురు", "news, message"],
-["కబురు", "సందేశం, సమాచారం", "message, tidings"],
-["ఈశాన్యం", "తూర్పు ఉత్తరాల మధ్య మూల", "northeast"],
-["ఆగ్నేయం", "తూర్పు దక్షిణాల మధ్య మూల", "southeast"],
-["నైరుతి", "దక్షిణ పడమరల మధ్య మూల", "southwest"],
-["వాయువ్యం", "పడమర ఉత్తరాల మధ్య మూల", "northwest"],
-["గ్రీష్మం", "ఎండలు మెండుగా ఉండే ఋతువు", "summer season"],
-["వర్షాకాలం", "వానలు కురిసే ఋతువు", "monsoon, rainy season"],
-["శరదృతువు", "వెన్నెల కాచే నిర్మలమైన ఋతువు", "autumn"],
-["హేమంతం", "మంచు కురిసే చలి ఋతువు", "pre-winter season"],
-["శిశిరం", "ఆకులు రాలే ఋతువు", "winter, leaf-shedding season"],
-["పొగమంచు", "దట్టంగా కమ్ముకునే మంచు తెర", "fog, mist"],
-["ప్రతిబింబం", "అద్దంలో లేదా నీటిలో కనిపించే రూపం", "reflection"],
-["అద్దం", "దర్పణం, ముఖం చూసుకునే గాజు", "mirror"],
-["దువ్వెన", "జుట్టు దువ్వుకునే సాధనం", "comb"],
-["కాటుక", "కళ్లకు పెట్టుకునే నల్లని లేపనం", "kohl, kajal"],
-["గాజులు", "చేతులకు వేసుకునే అలంకార వలయాలు", "bangles"],
-["హారం", "మెడలో వేసుకునే పూలమాల లేదా నగ", "necklace, garland"],
-["ఉంగరం", "వేలికి పెట్టుకునే ఆభరణం", "ring"],
-["ముక్కుపుడక", "ముక్కుకు పెట్టుకునే చిన్న నగ", "nose stud"],
-["పట్టీలు", "కాళ్లకు పెట్టుకునే వెండి ఆభరణాలు", "anklets"],
-["కిరీటం", "రాజు తలపై ధరించే మకుటం", "crown"],
-["సింహాసనం", "రాజు కూర్చునే ఉన్నత పీఠం", "throne"],
-["విల్లు", "ధనుస్సు, బాణాలు వేసే ఆయుధం", "bow"],
-["సైన్యం", "దళం, సేన, సైనికుల సమూహం", "army"],
-["సైనికుడు", "భటుడు, దేశ రక్షణ చేసే వీరుడు", "soldier"],
-["వీరుడు", "శూరుడు, పరాక్రమవంతుడు", "hero, warrior"],
-["సేవకుడు", "పనివాడు, భృత్యుడు", "servant"],
-["చట్టం", "శాసనం, నియమావళి", "law"],
-["శిక్ష", "తప్పు చేసిన వారికి విధించే దండన", "punishment"],
-["బహుమతి", "కానుక, ప్రతిభకు ఇచ్చే పురస్కారం", "gift, prize"],
-["కానుక", "బహుమానం, సమర్పణ", "present, offering"],
-["ఆహ్వానం", "పిలుపు, రావాలని కోరడం", "invitation"],
-["స్వాగతం", "రాకను ఆనందిస్తూ పలికే పలుకు", "welcome"],
-["వీడ్కోలు", "వెళ్లేటప్పుడు చెప్పే శుభవచనం", "farewell"],
-["శుభాకాంక్ష", "మంచి జరగాలని కోరుకోవడం", "good wish"],
-["ఆశీర్వాదం", "పెద్దలు ఇచ్చే దీవెన", "blessing"],
-["దీవెన", "శుభం కలగాలని పలికే ఆశీస్సు", "benediction, blessing"],
-["శాపం", "కీడు కలగాలని పలికే కఠిన వాక్కు", "curse"],
-["యోగా", "శరీర, మనస్సుల సమతుల్య సాధన", "yoga"],
-["వ్యాధి", "రోగం, జబ్బు", "disease, illness"],
-["ఔషధం", "మందు, రోగాన్ని నయం చేసేది", "medicine"],
-["వైద్యుడు", "రోగాలకు చికిత్స చేసే డాక్టర్", "doctor, physician"],
-["శరీరం", "దేహం, ఒళ్లు, కాయం", "body"],
-["ఊపిరి", "శ్వాస, ప్రాణవాయువు", "breath"],
-["ఆత్మ", "జీవాత్మ, చైతన్యం", "soul, spirit"],
-["వివేకం", "మంచి చెడులను విచారించే జ్ఞానం", "wisdom, discernment"],
-["పండితుడు", "విద్వాంసుడు, శాస్త్రాలు తెలిసినవాడు", "scholar"],
-["కళాకారుడు", "లలిత కళలలో నైపుణ్యం గలవాడు", "artist"],
-["శిల్పి", "రాతిపై బొమ్మలు చెక్కే కళాకారుడు", "sculptor"],
-["గోపురం", "దేవాలయ ద్వారంపై నిర్మించే ఎత్తైన కట్టడం", "temple tower"],
-["స్తంభం", "కంబం, పైకప్పును మోసే నిలువు ఆధారం", "pillar"],
-["ప్రాంగణం", "విశాలమైన ఆవరణ, ముంగిలి", "courtyard, campus"],
-["ముంగిలి", "ఇంటి ముందు భాగం, వాకిలి", "front yard, threshold"],
-["వాకిలి", "ఇంటి ప్రధాన ద్వారం, గడప", "doorway, entrance"],
-["గడప", "ద్వారం కింద ఉండే చెక్క పట్టీ", "threshold"],
-["ముగ్గు", "వాకిట్లో బియ్యపు పిండితో వేసే అలంకార గీతలు", "rangoli, kolam"],
-["తోరణం", "పండుగలప్పుడు ద్వారానికి కట్టే మామిడి ఆకుల దండ", "festoon, doorway garland"],
-["పల్లకి", "మనుషులు మోసే వాహనం, డోలీ", "palanquin"],
-["జెండా", "పతాకం, ధ్వజం", "flag, banner"],
-["గంట", "ఘంట, మోగిస్తే శబ్దం చేసే లోహ పాత్ర", "bell"],
-["వేణువు", "మురళి, పిల్లనగ్రోవి", "flute"],
-["వీణ", "సరస్వతీ దేవి చేతిలోని తంత్రీ వాద్యం", "veena"],
-["మృదంగం", "రెండు వైపులా వాయించే శాస్త్రీయ తాళ వాద్యం", "mridangam drum"],
-["తబలా", "జంటగా వాయించే చర్మ వాద్యం", "tabla"],
-["స్వరం", "సంగీతంలోని స రి గ మ ప ద ని ధ్వనులు", "musical note"],
-["లయ", "తాళ గతి, సమన్వయం", "tempo, rhythm"],
-["అభినయం", "నాట్యంలో భావాలను వ్యక్తపరిచే కళ", "acting, expression"],
-["నాటకం", "రంగస్థలంపై ప్రదర్శించే కథా రూపకం", "drama, play"],
-["రంగస్థలం", "నాటకాలు ప్రదర్శించే వేదిక", "stage"],
-["వేదిక", "సభలు, ప్రదర్శనలు జరిగే ఎత్తైన పీఠం", "platform, stage"],
-["సభ", "సమావేశం, పరిషత్తు", "assembly, gathering"],
-["ఉపన్యాసం", "సభలో చేసే ప్రసంగం", "speech, lecture"],
-["చర్చ", "ఒక విషయంపై జరిగే సంభాషణ, వాదన", "discussion, debate"],
-["సంభాషణ", "ఇద్దరు లేదా అంతకంటే ఎక్కువ మంది మాట్లాడుకోవడం", "conversation"],
-["మౌనవ్రతం", "నిర్ణీత కాలం పాటు మాట్లాడకుండా ఉండే నియమం", "vow of silence"],
-["పొడుపుకథ", "సమాధానం ఊహించాల్సిన చమత్కార ప్రశ్న", "riddle"],
-["సామెత", "లోకోక్తి, అనుభవ సారాన్ని చెప్పే నానుడి", "proverb"],
-["జాతీయం", "భాషకు అందాన్నిచ్చే ప్రత్యేక పదబంధం", "idiom"],
-["నిఘంటువు", "పదాలకు అర్థాలు తెలిపే పుస్తకం", "dictionary"],
-["వ్యాకరణం", "భాషా నియమాలను తెలిపే శాస్త్రం", "grammar"],
-["ఛందస్సు", "పద్య రచనలోని మాత్రా గణ నియమం", "prosody, poetic meter"],
-["అలంకారం", "కావ్యానికి లేదా శరీరానికి అందాన్నిచ్చేది", "ornament, figure of speech"],
-["రసం", "కావ్యంలో కలిగే ఆనందానుభూతి, ద్రవం", "aesthetic sentiment, juice"],
-["హాస్యం", "నవ్వు పుట్టించే రసం, వినోదం", "humour, comedy"],
-["కరుణం", "శోకాన్ని కలిగించే రసం", "pathos"],
-["శృంగారం", "ప్రేమ, అందాన్ని వర్ణించే రసం", "romance, beauty"],
-["వీరం", "ఉత్సాహం, పరాక్రమాన్ని చూపే రసం", "heroism"],
-["అద్భుతం", "ఆశ్చర్యాన్ని కలిగించే వింత", "wonder, marvel"],
-["ఆశ్చర్యం", "విస్మయం, వింత అనుభూతి", "surprise, amazement"],
-["సందేహం", "అనుమానం, సంశయం", "doubt"],
-["నమ్మకం", "విశ్వాసం, భరోసా", "trust, faith"],
-["నిజాయితీ", "సత్యవర్తన, కపటం లేనితనం", "honesty"],
-["దొంగ", "చోరుడు, ఇతరుల సొమ్ము దోచేవాడు", "thief"],
-["పోలీసు", "శాంతిభద్రతలు కాపాడే రక్షకభటుడు", "police"],
-["న్యాయమూర్తి", "కోర్టులో తీర్పు చెప్పే అధికారి", "judge"],
-["సాక్షి", "జరిగిన విషయాన్ని కళ్లారా చూసినవాడు", "witness"],
-["రుజువు", "నిదర్శనం, ఆధారం", "proof, evidence"],
-["ఆధారం", "ప్రాతిపదిక, ఊతం", "support, clue, basis"],
-["లక్ష్యం", "గమ్యం, సాధించాల్సిన ధ్యేయం", "goal, target"],
-["గమ్యం", "చేరుకోవాల్సిన చివరి స్థానం", "destination"],
-["ప్రయత్నం", "కృషి, సాధన", "effort, attempt"],
-["కృషి", "శ్రమ, నిరంతర ప్రయత్నం", "hard work, endeavour"],
-["శ్రమ", "కష్టం, పని చేయడం వల్ల కలిగే అలసట", "labour, toil"],
-["విశ్రాంతి", "అలసట తీర్చుకునే సమయం, సేదదీరడం", "rest, relaxation"],
-["అలసట", "బడలిక, శ్రమ వల్ల కలిగే నీరసం", "tiredness, fatigue"],
-["సోమరితనం", "బద్ధకం, పని చేయడానికి ఇష్టపడని గుణం", "laziness"],
-["చురుకుదనం", "వేగం, తక్షణ స్పందన", "activeness, agility"],
-["నిదానం", "నెమ్మదితనం, తొందరపడకపోవడం", "slowness, steadiness"],
-["తొందర", "అవసరం, ఆతురత", "hurry, haste"],
-["ఆలస్యం", "జాప్యం, సమయం మించిపోవడం", "delay"],
-["క్షణం", "రెప్పపాటు కాలం, అతి తక్కువ సమయం", "moment, instant"],
-["నిమిషం", "అరవై సెకన్ల కాలం", "minute"],
-["శతాబ్దం", "వంద సంవత్సరాల కాలం", "century"],
-["చరిత్ర", "గత కాలపు సంఘటనల కథనం", "history"],
-["భవిష్యత్తు", "రాబోయే కాలం", "future"],
-["వర్తమానం", "ప్రస్తుతం జరుగుతున్న కాలం", "present"],
-["గతం", "గడిచిపోయిన కాలం", "past"],
-["జ్ఞాపకం", "గుర్తు, స్మృతి", "memory"],
-["మరుపు", "విస్మృతి, గుర్తు లేకపోవడం", "forgetfulness"],
-["ఆలోచన", "తలంపు, విచారం", "thought, idea"],
-["ఊహ", "కల్పన, భావన", "imagination"],
-["కల్పన", "సృజనాత్మక ఊహ", "creation, fiction"],
-["నిజం", "వాస్తవం, సత్యం", "fact, truth"],
-["భ్రమ", "లేనిది ఉన్నట్లు కనిపించే మాయ", "illusion"],
-["మాయ", "ఇంద్రజాలం, భ్రమ కలిగించే శక్తి", "magic, illusion"],
-["రహస్యం", "గుట్టు, ఎవరికీ తెలియని విషయం", "secret"],
-["గుట్టు", "రహస్యం, అంతరంగిక విషయం", "secret, mystery"],
-["ప్రకృతి", "నిసర్గం, చెట్లు చేమలు నదులతో కూడిన సృష్టి", "nature"],
-["పర్యావరణం", "మన చుట్టూ ఉన్న ప్రకృతి వాతావరణం", "environment"],
-["కాలుష్యం", "గాలి, నీరు, నేల మలినం కావడం", "pollution"],
-["పరిశుభ్రత", "నిర్మలత్వం, మురికి లేకపోవడం", "cleanliness"],
-["సౌందర్యం", "అందం, రమణీయత", "beauty"],
-["సొగసు", "ఒయ్యారం, అందమైన తీరు", "elegance, charm"],
-["ముద్దు", "ప్రేమతో ఇచ్చే చుంబనం, అందమైనది", "kiss, cute"],
-["పసిడి", "బంగారం, పుత్తడి", "pure gold"],
-["పుత్తడి", "మేలిమి బంగారం", "fine gold"],
-["కెంపు", "మాణిక్యం, ఎర్రని రత్నం", "ruby"],
-["పసుపుపచ్చ", "బంగారు వర్ణం, పసుపు రంగు", "yellow"],
-["కాషాయం", "సన్యాసులు ధరించే నారింజ రంగు", "saffron, ochre"],
-["క్షీరసాగరం", "పాల సముద్రం", "ocean of milk"],
-["హిమాలయం", "మంచు పర్వత శ్రేణి", "Himalayas"],
 ["గోదావరి", "దక్షిణ గంగగా పిలువబడే తెలుగు నేల జీవనది", "Godavari river"],
-["కృష్ణవేణి", "తెలుగు నేలలో ప్రవహించే మరో ప్రధాన నది", "Krishna river"],
-["తిరుపతి", "ఏడుకొండలవాడు కొలువైన ప్రముఖ పుణ్యక్షేత్రం", "Tirupati"],
-["అమరావతి", "ఆంధ్రప్రదేశ్ రాజధాని, ప్రాచీన బౌద్ధ క్షేత్రం", "Amaravati"],
-["హైదరాబాద్", "భాగ్యనగరం, చార్మినార్ నగరం", "Hyderabad"],
-["విశాఖపట్నం", "సాగర తీర నగరం, వైజాగ్", "Visakhapatnam"],
-["కాకినాడ", "కోస్తా తీర నగరం, కాజాకు ప్రసిద్ధి", "Kakinada"],
-["రాజమహేంద్రవరం", "గోదావరి తీరంలోని సాంస్కృతిక నగరం", "Rajahmundry"],
-["విజయవాడ", "కృష్ణా తీరంలోని బెజవాడ నగరం", "Vijayawada"],
-["వరంగల్", "ఓరుగల్లు, కాకతీయుల రాజధాని", "Warangal"],
-["కోనసీమ", "పచ్చని కొబ్బరి తోటల గోదావరి డెల్టా ప్రాంతం", "Konaseema"],
-["అరకు", "తూర్పు కనుమలలోని అందమైన లోయ ప్రాంతం", "Araku Valley"],
-["లంబసింగి", "ఆంధ్ర కాశ్మీర్‌గా పిలువబడే చల్లని ప్రాంతం", "Lambasingi"],
-["ఉగాది", "తెలుగు సంవత్సరాది పండుగ", "Telugu New Year"],
-["సంక్రాంతి", "పంటలు ఇంటికి వచ్చే పెద్ద పండుగ", "Sankranti festival"],
-["దసరా", "విజయదశమి, దేవీ నవరాత్రుల ముగింపు పండుగ", "Dussehra"],
-["వినాయకచవితి", "గణపతిని పూజించే పండుగ", "Ganesh Chaturthi"],
-["శివరాత్రి", "మహాశివుని జాగరణ పండుగ", "Maha Shivaratri"],
-["హోళీ", "రంగులు చల్లుకునే వసంత ఉత్సవం", "Holi festival"],
-["బతుకమ్మ", "తెలంగాణలో పూలతో జరుపుకునే ఆడపడుచుల పండుగ", "Bathukamma festival"],
-["బోనాలు", "అమ్మవారికి నైవేద్యం సమర్పించే సంప్రదాయ పండుగ", "Bonalu festival"],
-["ముగ్గులు", "సంక్రాంతికి వాకిళ్లలో వేసే రంగురంగుల ఆకృతులు", "festive rangoli designs"],
-["హరిదాసు", "సంక్రాంతికి కీర్తనలు పాడుతూ వచ్చే భక్తుడు", "Haridasu"],
-["గంగిరెద్దు", "అలంకరించి ఆడించే సంక్రాంతి ఎద్దు", "decorated Sankranti bull"],
-["గాలిపటం", "పతంగి, దారంతో ఆకాశంలో ఎగురవేసే కాగితపు ఆకృతి", "kite"],
-["బొంగరం", "తాడు చుట్టి నేలపై తిప్పే చెక్క ఆటబొమ్మ", "spinning top"],
-["గోలీలు", "పిల్లలు ఆడుకునే చిన్న గాజు గుండ్లు", "glass marbles"],
-["కబడ్డీ", "కూత పెడుతూ ఆడే గ్రామీణ క్రీడ", "kabaddi"],
-["చదరంగం", "అరవై నాలుగు గళ్ల మేధో క్రీడ", "chess"],
-["పచ్చీసు", "గవ్వలతో ఆడే సంప్రదాయ బోర్డు ఆట", "pachisi, ludo"],
-["కోలాటం", "రెండు చిన్న కర్రలతో లయబద్ధంగా ఆడే జానపద నృత్యం", "stick dance, kolatam"],
-["కూచిపూడి", "ఆంధ్రప్రదేశ్ శాస్త్రీయ నృత్య రూపం", "Kuchipudi dance"],
-["బుర్రకథ", "తంబురా మీటుతూ చెప్పే జానపద కథా గానం", "Burrakatha ballad"],
-["హరికథ", "పాటలు, పద్యాలతో చెప్పే పురాణ కథ", "Harikatha storytelling"],
-["తోలుబొమ్మలాట", "తెర వెనుక దీపాల వెలుగులో ఆడించే బొమ్మల నాటకం", "shadow puppetry"],
-["కలంకారీ", "సహజ రంగులతో వస్త్రాలపై గీసే చిత్రకళ", "Kalamkari art"],
-["కొండపల్లి", "చెక్క బొమ్మలకు ప్రసిద్ధి చెందిన గ్రామం", "Kondapalli toys"],
-["ఏటికొప్పాక", "లక్క బొమ్మలకు ప్రసిద్ధి చెందిన గ్రామం", "Etikoppaka lacquerware"],
-["పోచంపల్లి", "ఇక్కత్ చేనేత చీరలకు ప్రసిద్ధి చెందిన ఊరు", "Pochampally ikat"],
-["మంగళగిరి", "చేనేత వస్త్రాలకు, పానకాల స్వామికి ప్రసిద్ధి", "Mangalagiri"],
-["తిరుపతిలడ్డు", "శ్రీవారి ప్రసాదంగా ప్రసిద్ధి చెందిన మిఠాయి", "Tirupati laddu"],
-["పూతరేకులు", "ఆత్రేయపురం ప్రత్యేక కాగితపు పొరల మిఠాయి", "Pootharekulu sweet"],
-["కాజా", "కాకినాడ ప్రత్యేక తీపి వంటకం", "Kakinada kaja"],
-["బొబ్బట్టు", "భక్ష్యం, పూర్ణం పెట్టి చేసే పండుగ రొట్టె", "sweet flatbread, obbattu"],
-["పులిహోర", "చింతపండు లేదా నిమ్మరసంతో చేసే చిత్రాన్నం", "tamarind or lemon rice"],
-["పెసరట్టు", "పెసలతో వేసే ఆంధ్ర ప్రత్యేక దోసె", "green gram dosa"],
-["ఇడ్లీ", "ఆవిరిపై ఉడికించే మృదువైన అల్పాహారం", "idli"],
-["దోసె", "పెనంపై వేసే పలుచని అట్టు", "dosa"],
-["వడ", "మినప్పప్పుతో వేయించే గుండ్రని పిండివంట", "medu vada"],
-["పాయసం", "పాలు, చక్కెర లేదా బెల్లంతో చేసే తీపి వంటకం", "kheer, payasam"],
-["అరిసెలు", "బియ్యప్పిండి, బెల్లంతో చేసే సంక్రాంతి పిండివంట", "ariselu sweet"],
-["సున్నుండలు", "మినుములు, నెయ్యితో చేసే బలవర్ధకమైన లడ్డూలు", "urad dal laddoos"],
-["ఆవకాయ", "మామిడికాయ ముక్కలతో పెట్టే ఘాటైన ఊరగాయ", "mango pickle"],
-["గోంగూర", "పుల్లని ఆకుకూర, ఆంధ్ర శాకంబరి", "sorrel leaves, gongura"],
-["పప్పు", "కందిపప్పు లేదా పెసరపప్పుతో చేసే వంటకం", "dal, lentils"],
-["సాంబారు", "కాయగూరలు, చింతపండుతో చేసే పప్పుచారు", "sambar"],
-["మజ్జిగ", "పెరుగు చిలికి నీళ్లు కలిపిన పానీయం", "buttermilk"],
-["పానకం", "బెల్లం, మిరియాల పొడితో చేసే పానీయం", "jaggery drink"],
-["మిరియాలు", "నల్లని ఘాటైన సుగంధ ద్రవ్యం", "black pepper"],
-["యాలకులు", "సువాసనగల ఆకుపచ్చ సుగంధ కాయలు", "cardamom"],
-["లవంగం", "మొగ్గ ఆకారంలో ఉండే సుగంధ ద్రవ్యం", "clove"],
-["జీలకర్ర", "వంటలలో వాడే సువాసన గింజలు", "cumin seeds"],
-["ఆవాలు", "పోపులో వాడే చిన్న నల్ల గింజలు", "mustard seeds"],
-["వెల్లుల్లి", "ఘాటైన వాసన గల తెల్లని పాయల గడ్డ", "garlic"],
-["ఉల్లిపాయ", "పొరలు పొరలుగా ఉండే కందగడ్డ", "onion"],
-["అల్లం", "ఘాటైన రుచి గల భూగర్భ కాండం", "ginger"],
-["కొత్తిమీర", "వంటలపై చల్లే సువాసన ఆకుకూర", "coriander leaves"],
-["కరివేపాకు", "పోపులో వేసే సువాసన ఆకులు", "curry leaves"],
-["వంకాయ", "కాయగూరలలో రారాజుగా పిలువబడే కూరగాయ", "brinjal, eggplant"],
-["బెండకాయ", "జిగురు గల ఆకుపచ్చ కాయగూర", "okra, lady's finger"],
-["సొరకాయ", "ఆనపకాయ, లేత ఆకుపచ్చ పెద్ద కాయ", "bottle gourd"],
-["గుమ్మడికాయ", "పెద్ద గుండ్రని కూరగాయ", "pumpkin"],
-["కాకరకాయ", "చేదు రుచి గల ఆరోగ్యకరమైన కాయ", "bitter gourd"],
-["టమాటా", "ఎర్రని పుల్లని కాయగూర", "tomato"],
-["బంగాళాదుంప", "ఆలూగడ్డ, భూమి లోపల పెరిగే దుంప", "potato"],
-["క్యారెట్", "నారింజ రంగు తీపి దుంప", "carrot"],
-["కొండచిలువ", "అడవిలో ఉండే భారీ పాము", "python"],
-["కప్ప", "మండూకం, నీటిలోనూ నేలపైనా ఉండే జీవి", "frog"],
-["మొసలి", "మకరం, నదులలో ఉండే భారీ సరీసృపం", "crocodile"],
-["తిమింగలం", "సముద్రంలో ఉండే అతిపెద్ద క్షీరదం", "whale"],
-["పీత", "కర్కటకం, పక్కకు నడిచే జలచరం", "crab"],
-["రొయ్య", "నీటిలో ఉండే చిన్న జలచరం", "prawn, shrimp"],
-["గద్ద", "ఆకాశంలో ఎత్తున ఎగిరే వేట పక్షి", "eagle, kite"],
-["గుడ్లగూబ", "ఉలూకం, రాత్రిపూట తిరిగే పక్షి", "owl"],
-["పిచ్చుక", "ఇళ్ల చుట్టూ తిరిగే చిన్న పక్షి", "sparrow"],
-["కొంగ", "బకం, తెల్లని పొడవాటి కాళ్ల నీటి పక్షి", "crane, heron"],
-["బాతు", "నీటిలో ఈదే పక్షి", "duck"],
-["కోడి", "కుక్కుటం, తెల్లవారుజామున కూసే పక్షి", "hen, rooster"],
-["సీతాకోకచిలుక", "రంగురంగుల రెక్కల అందమైన కీటకం", "butterfly"],
-["తేనెటీగ", "మధుమక్షిక, తేనె సేకరించే కీటకం", "honeybee"],
-["సాలెపురుగు", "గూడు అల్లే ఎనిమిది కాళ్ల కీటకం", "spider"],
-["మిడత", "పచ్చని గడ్డిలో ఎగిరే కీటకం", "grasshopper"],
-["వానపాము", "నేలను సారవంతం చేసే రైతు మిత్రుడు", "earthworm"],
-["ఉడుత", "వీపుపై మూడు గీతలు గల చిన్న జంతువు", "squirrel"],
-["కుందేలు", "శశకం, పొడవాటి చెవుల తెల్లని జంతువు", "rabbit, hare"],
-["జింక", "మృగం, అందమైన కళ్లు గల అడవి జంతువు", "deer"],
-["నక్క", "జంబుకం, జిత్తులమారి జంతువు", "fox, jackal"],
-["తోడేలు", "వృకం, అడవిలో గుంపులుగా తిరిగే జంతువు", "wolf"],
-["ఎలుగుబంటి", "భల్లూకం, దట్టమైన బొచ్చు గల అడవి జంతువు", "bear"],
-["కోతి", "వానరం, మర్కటం, చెట్లపై గెంతే జంతువు", "monkey"],
-["ఒంటె", "ఎడారి ఓడగా పిలువబడే జంతువు", "camel"],
-["గాడిద", "గార్దభం, బరువులు మోసే జంతువు", "donkey"],
-["మేక", "అజం, ఆకులను మేసే పెంపుడు జంతువు", "goat"],
-["గొర్రె", "ఉన్నిని ఇచ్చే పెంపుడు జంతువు", "sheep"],
-["పంది", "వరాహం", "pig, boar"],
-["ఎలుక", "మూషికం, వినాయకుని వాహనం", "mouse, rat"]
+["కాకినాడ", "కోస్తా తీర నగరం, కాజాకు ప్రసిద్ధి", "Kakinada"]
 ];
 </script>
 
-<!-- ============ PUZZLE ENGINE ============ -->
+<!-- ============ PUZZLE ENGINE (non-blocking) ============ -->
 <script id="engine">
 const TE_CONS='\u0C15-\u0C39\u0C58-\u0C5A';
 const AK_RE=new RegExp(
@@ -1084,7 +389,6 @@ function split(s){
 }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-/* Non-blocking generator with a strict time budget so mobile & laptop never freeze */
 async function generateAsync(bank,opt,rng){
   const W=opt.cols,H=opt.rows,maxTries=opt.tries||90,maxWords=opt.maxWords||65,budgetMs=opt.budgetMs||420;
   const words=bank.filter(w=>w.a.length>=2&&w.a.length<=Math.max(W,H));
@@ -1099,7 +403,6 @@ async function generateAsync(bank,opt,rng){
   let best=null;
   const t0=performance.now();
   let sliceStart=t0;
-
   for(let t=0;t<maxTries;t++){
     const r=attempt(words,idx,seeds,W,H,maxWords,rng);
     if(r&&(!best||r.score>best.score)) best=r;
@@ -1156,9 +459,7 @@ function attempt(words,idx,seeds,W,H,maxWords,rng){
     const cands=[];let total=0;
     const midR=(bb.r0+bb.r1)/2,midC=(bb.c0+bb.c1)/2;
     const qCnt=[0,0,0,0];
-    for(const cell of grid.values()){
-      qCnt[(cell.r>midR?2:0)+(cell.c>midC?1:0)]++;
-    }
+    for(const cell of grid.values()){qCnt[(cell.r>midR?2:0)+(cell.c>midC?1:0)]++;}
     const maxQ=Math.max(1,...qCnt);
 
     for(const cell of grid.values()){
@@ -1192,29 +493,14 @@ function attempt(words,idx,seeds,W,H,maxWords,rng){
 
   const rows=bb.r1-bb.r0+1,cols=bb.c1-bb.c0+1,area=rows*cols;
   const rMid=(bb.r0+bb.r1)/2,cMid=(bb.c0+bb.c1)/2;
-  const q=[0,0,0,0];
-  let rSum=0,cSum=0;
-  for(const cell of grid.values()){
-    q[(cell.r>rMid?2:0)+(cell.c>cMid?1:0)]++;
-    rSum+=cell.r;cSum+=cell.c;
-  }
-  const minQ=Math.min(...q),maxQf=Math.max(1,...q);
-  const quadrantBalance=minQ/maxQf;
-  const rCom=(rSum/grid.size-rMid)/Math.max(1,rows/2);
-  const cCom=(cSum/grid.size-cMid)/Math.max(1,cols/2);
-  const centerSynergy=Math.max(0,1-Math.hypot(rCom,cCom));
+  const q=[0,0,0,0];let rSum=0,cSum=0;
+  for(const cell of grid.values()){q[(cell.r>rMid?2:0)+(cell.c>cMid?1:0)]++;rSum+=cell.r;cSum+=cell.c;}
+  const quadrantBalance=Math.min(...q)/Math.max(1,...q);
+  const centerSynergy=Math.max(0,1-Math.hypot((rSum/grid.size-rMid)/Math.max(1,rows/2),(cSum/grid.size-cMid)/Math.max(1,cols/2)));
   const density=grid.size/area;
-  let aCnt=0;
-  for(const p of placed) if(p.dir===0) aCnt++;
-  const dCnt=placed.length-aCnt;
-  const dirBalance=Math.min(aCnt,dCnt)/Math.max(1,aCnt,dCnt);
-
-  const score=placed.length*950
-    +grid.size*45
-    +Math.round(density*2200)
-    +Math.round(quadrantBalance*2400)
-    +Math.round(centerSynergy*900)
-    +Math.round(dirBalance*600);
+  let aCnt=0;for(const p of placed) if(p.dir===0) aCnt++;
+  const dirBalance=Math.min(aCnt,placed.length-aCnt)/Math.max(1,aCnt,placed.length-aCnt);
+  const score=placed.length*950+grid.size*45+Math.round(density*2200)+Math.round(quadrantBalance*2400)+Math.round(centerSynergy*900)+Math.round(dirBalance*600);
   return {placed,bb,grid,score};
 }
 
@@ -1238,16 +524,39 @@ function finalize(res,words){
 }
 </script>
 
-<!-- ============ PAGE CODE ============ -->
+<!-- ============ PAGE + MULTIPLAYER CODE ============ -->
 <script id="ui">
 (function(){
+const firebaseConfig = {
+  apiKey: "AIzaSyBehAMxXglcd2y4u8Zp8fMdoC0CYk7NlSM",
+  authDomain: "chitrana-padavinodam.firebaseapp.com",
+  databaseURL: "https://chitrana-padavinodam-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "chitrana-padavinodam",
+  storageBucket: "chitrana-padavinodam.firebasestorage.app",
+  messagingSenderId: "473785441131",
+  appId: "1:473785441131:web:403fafcf3a6d856c6d0a2e",
+  measurementId: "G-J1H4E6880C"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
 const $=(s,r=document)=>r.querySelector(s);
 const SIZES={
   s:{cols:11,rows:13,tries:80,maxWords:45,budgetMs:320},
   m:{cols:13,rows:15,tries:110,maxWords:65,budgetMs:420},
   l:{cols:15,rows:17,tries:140,maxWords:95,budgetMs:520}
 };
+
 let bank=[],P=null,S=null,timer=null,cellMap=new Map(),cellEls=[],busy=false;
+/* Multiplayer state */
+let mpRoom=null,mpRef=null,mpRole=0,mpData=null;
+const myToken=(sessionStorage.getItem('pv_tok')||(()=>{const t=Math.random().toString(36).slice(2,12);sessionStorage.setItem('pv_tok',t);return t;})());
+
+function fmtTime(ms){
+  const s=Math.max(0,Math.floor(ms/1000));
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function isMyTurn(){return !mpRoom||(mpData&&mpData.status==='playing'&&mpData.turn===mpRole);}
 
 /* ---------- word bank ---------- */
 async function prepAsync(raw){
@@ -1271,7 +580,7 @@ async function prepAsync(raw){
 }
 async function loadExtra(){
   try{
-    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),2500);
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
     const res=await fetch('padavinodam-words.json',{signal:ctl.signal});
     clearTimeout(to);
     if(!res.ok) return [];
@@ -1282,7 +591,7 @@ async function loadExtra(){
 
 /* ---------- screens ---------- */
 function show(which){
-  for(const id of ['home','game']) $('#'+id).hidden=(id!==which);
+  for(const id of ['home','lobby','game']) $('#'+id).hidden=(id!==which);
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===which||(which==='game'&&b.dataset.go==='home'))));
   window.scrollTo({top:0});
   if(which==='game') sizeCells();
@@ -1290,42 +599,198 @@ function show(which){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go]');
   if(!b) return;
-  const g=b.dataset.go;
-  if(g==='home'&&P&&S&&!S.done) show('game'); else show(g);
+  if(b.dataset.go==='home'&&!mpRoom&&P&&S&&!S.done) show('game');
+  else if(b.dataset.go==='home') leaveMP(true);
 });
 
-/* ---------- start a puzzle ---------- */
-async function startPuzzle(seed,size){
-  if(busy) return;
-  busy=true;
-  const playBtn=$('#play'),againBtn=$('#again');
-  if(playBtn){playBtn.disabled=true;playBtn.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
-  if(againBtn){againBtn.disabled=true;againBtn.textContent='తయారవుతోంది…';}
+function leaveMP(goHome){
+  if(mpRef){mpRef.off();mpRef=null;}
+  mpRoom=null;mpRole=0;mpData=null;
+  clearInterval(timer);
+  $('#clocks').hidden=true;
+  $('#turnBanner').hidden=true;
+  $('#timer').hidden=false;
+  $('#again').hidden=false;$('#hint').hidden=false;$('#reveal').hidden=false;$('#giveup').hidden=false;
+  if(goHome){history.replaceState(null,'',location.pathname);show('home');}
+}
 
-  await new Promise(res=>setTimeout(res,16));
+/* ---------- multiplayer room create / join ---------- */
+function genRoomId(){return Math.random().toString(36).substring(2,8).toUpperCase();}
+
+async function createFriendRoom(){
+  const size=selectedSize();
+  const seed=newSeed();
+  const roomId=genRoomId();
+  const ref=db.ref('rooms/'+roomId);
+  await ref.set({
+    seed,size,
+    status:'waiting',
+    p1:myToken,
+    p2:null,
+    turn:1,
+    p1Ms:0,p2Ms:0,
+    p1Count:0,p2Count:0,
+    turnStart:Date.now(),
+    solved:{}
+  });
+  mpRoom=roomId;mpRole=1;mpRef=ref;
+  const invite=location.origin+location.pathname+'#room='+roomId;
+  history.replaceState(null,'','#room='+roomId);
+  $('#inviteUrl').value=invite;
+  $('#lobbyTitle').textContent='స్నేహితుడిని ఆహ్వానించండి';
+  $('#lobbyDesc').innerHTML='ఈ లింక్‌ను మీ స్నేహితుడికి పంపండి. వారు ఓపెన్ చేసిన వెంటనే ఆట మొదలవుతుంది. <strong>మరొకరు ఈ లింక్‌ను ఓపెన్ చేయలేరు.</strong>';
+  $('#linkbox').hidden=false;
+  $('#lobbyStatus').textContent='స్నేహితుడి కోసం వేచి ఉన్నాము…';
+  show('lobby');
+  listenRoom(ref);
+}
+
+async function joinFriendRoom(roomId){
+  const ref=db.ref('rooms/'+roomId);
+  const snap=await ref.once('value');
+  if(!snap.exists()){
+    alert('ఈ ఆట లింక్ సరైనది కాదు లేదా ముగిసిపోయింది.');
+    history.replaceState(null,'',location.pathname);
+    show('home');return;
+  }
+  const data=snap.val();
+  if(data.p1===myToken){
+    mpRoom=roomId;mpRole=1;mpRef=ref;
+    if(data.status==='waiting'){
+      const invite=location.origin+location.pathname+'#room='+roomId;
+      $('#inviteUrl').value=invite;
+      $('#linkbox').hidden=false;
+      show('lobby');
+    }
+    listenRoom(ref);return;
+  }
+  if(data.p2===myToken){
+    mpRoom=roomId;mpRole=2;mpRef=ref;
+    listenRoom(ref);return;
+  }
+  /* Transaction guarantees ONLY ONE second player can claim the room */
+  const tx=await ref.transaction(cur=>{
+    if(!cur) return cur;
+    if(cur.status==='waiting'&&!cur.p2){
+      cur.p2=myToken;
+      cur.status='playing';
+      cur.turn=1;
+      cur.turnStart=Date.now();
+      return cur;
+    }
+    return; /* abort if already full */
+  });
+  if(!tx.committed){
+    $('#lobbyTitle').textContent='ఈ ఆట నిండిపోయింది';
+    $('#lobbyDesc').textContent='ఈ లింక్‌ను ఇప్పటికే మరొక స్నేహితుడు ఓపెన్ చేశారు. కొత్త ఆటను మీరే మొదలుపెట్టండి.';
+    $('#linkbox').hidden=true;
+    $('#lobbyStatus').textContent='';
+    show('lobby');
+    return;
+  }
+  mpRoom=roomId;mpRole=2;mpRef=ref;
+  listenRoom(ref);
+}
+
+function listenRoom(ref){
+  ref.on('value',async snap=>{
+    const d=snap.val();
+    if(!d) return;
+    mpData=d;
+    if(d.status==='waiting'){
+      $('#lobbyStatus').textContent='స్నేహితుడి కోసం వేచి ఉన్నాము…';
+      return;
+    }
+    if(!P||S.seed!==d.seed||S.size!==d.size){
+      await buildPuzzleState(d.seed,d.size,true);
+    }
+    /* Sync solved words */
+    const solvedObj=d.solved||{};
+    let changed=false;
+    for(const k of Object.keys(solvedObj)){
+      const i=+k;
+      if(!S.solved.has(i)){
+        S.solved.add(i);
+        S.typed[i]=P.entries[i].a.slice();
+        changed=true;
+      }
+    }
+    if(changed){refresh();markClues();}
+    updateMPUI();
+    if(d.status==='done'&&!S.done){finishMP();}
+  });
+}
+
+function updateMPUI(){
+  if(!mpData) return;
+  $('#clocks').hidden=false;
+  $('#turnBanner').hidden=false;
+  $('#timer').hidden=true;
+  $('#again').hidden=true;$('#hint').hidden=true;$('#reveal').hidden=true;$('#giveup').hidden=true;
+
+  const isP1=mpRole===1;
+  $('#p1Name').textContent=isP1?'మీరు (ఆటగాడు 1)':'స్నేహితుడు (ఆటగాడు 1)';
+  $('#p2Name').textContent=!isP1?'మీరు (ఆటగాడు 2)':'స్నేహితుడు (ఆటగాడు 2)';
+  $('#p1Sub').textContent=(mpData.p1Count||0)+' పదాలు';
+  $('#p2Sub').textContent=(mpData.p2Count||0)+' పదాలు';
+  $('#clock1').classList.toggle('active',mpData.status==='playing'&&mpData.turn===1);
+  $('#clock2').classList.toggle('active',mpData.status==='playing'&&mpData.turn===2);
+
+  const tb=$('#turnBanner');
+  if(mpData.status==='done'){
+    tb.textContent='ఆట పూర్తయింది!';tb.className='turn-banner';
+  }else if(isMyTurn()){
+    tb.textContent='మీ వంతు! ఒక పదాన్ని పూర్తి చేయండి.';tb.className='turn-banner yours';
+  }else{
+    tb.textContent='స్నేహితుడి వంతు… మీ గడియారం ఆపబడింది.';tb.className='turn-banner';
+  }
+  const inp=$('#ans');
+  if(S&&P){inp.disabled=S.solved.has(S.active)||!isMyTurn();}
+  tickMP();
+}
+
+function tickMP(){
+  if(!mpData) return;
+  const now=Date.now();
+  const elapsed=mpData.status==='playing'?Math.max(0,now-(mpData.turnStart||now)):0;
+  const t1=(mpData.p1Ms||0)+(mpData.status==='playing'&&mpData.turn===1?elapsed:0);
+  const t2=(mpData.p2Ms||0)+(mpData.status==='playing'&&mpData.turn===2?elapsed:0);
+  $('#p1Time').textContent=fmtTime(t1);
+  $('#p2Time').textContent=fmtTime(t2);
+}
+
+/* ---------- start a puzzle ---------- */
+async function buildPuzzleState(seed,size,isMP){
   const opt=SIZES[size]||SIZES.m;
   const res=await generateAsync(bank,opt,mulberry32(seed));
-
-  busy=false;
-  if(playBtn){playBtn.disabled=false;playBtn.innerHTML='పదవినోదం ఆడండి<small>PLAY PADAVINODAM</small>';}
-  if(againBtn){againBtn.disabled=false;againBtn.textContent='కొత్త పజిల్';}
-
   if(!res){alert('పజిల్ తయారు చేయడానికి సరిపడా పదాలు లేవు.');return;}
   P=res;
   S={seed,size,solved:new Set(),revealed:new Set(),typed:P.entries.map(()=>[]),active:0,hints:0,start:Date.now(),done:false};
-  history.replaceState(null,'','#p='+seed+'-'+size);
   $('#win').hidden=true;
   buildGrid();buildClues();
   show('game');
   setActive(0,true);
   clearInterval(timer);
-  timer=setInterval(tick,1000);tick();
+  timer=setInterval(isMP?tickMP:tick,500);
+  if(!isMP) tick();
+}
+
+async function startSolo(seed,size){
+  if(busy) return;
+  busy=true;
+  const playBtn=$('#play');
+  if(playBtn){playBtn.disabled=true;playBtn.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
+  await new Promise(res=>setTimeout(res,16));
+  leaveMP(false);
+  history.replaceState(null,'','#p='+seed+'-'+size);
+  await buildPuzzleState(seed,size,false);
+  busy=false;
+  if(playBtn){playBtn.disabled=false;playBtn.innerHTML='ఒక్కరే ఆడండి<small>PLAY YOURSELF</small>';}
 }
 function newSeed(){return (Math.random()*1e9)|0;}
 function tick(){
-  if(!S||S.done) return;
-  const s=Math.floor((Date.now()-S.start)/1000);
-  $('#timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(!S||S.done||mpRoom) return;
+  $('#timer').textContent=fmtTime(Date.now()-S.start);
 }
 
 /* ---------- grid ---------- */
@@ -1435,18 +900,16 @@ function setActive(i,noFocus){
   $('#aclue').innerHTML='<b>'+e.n+' '+(e.dir==='A'?'అడ్డం':'నిలువు')+'</b>'+escapeHtml(e.w.c||'')+' <span>('+e.len+' అక్షరాలు)</span>';
   const inp=$('#ans');
   inp.value=S.solved.has(i)?e.w.t:S.typed[i].join('');
-  inp.disabled=S.solved.has(i);
-  setMsg(S.solved.has(i)?'ఈ పదం పూర్తయింది.':'','');
+  inp.disabled=S.solved.has(i)||!isMyTurn();
+  setMsg(S.solved.has(i)?'ఈ పదం పూర్తయింది.':(!isMyTurn()?'స్నేహితుడి వంతు కోసం వేచి ఉండండి…':''),'');
   refresh();markClues();
   if(!noFocus&&!inp.disabled&&$('#kb').hidden) inp.focus({preventScroll:true});
-  const li=document.querySelector('.clues li.active');
-  if(li&&li.scrollIntoView&&window.innerWidth>960) li.scrollIntoView({block:'nearest'});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function setMsg(t,cls){const m=$('#msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'');}
 
 $('#ans').addEventListener('input',()=>{
-  if(!S||S.done) return;
+  if(!S||S.done||!isMyTurn()) return;
   const i=S.active;
   if(S.solved.has(i)) return;
   S.typed[i]=split($('#ans').value);
@@ -1460,7 +923,7 @@ $('#check').addEventListener('click',()=>checkSolve(S.active,true));
 
 function checkSolve(i,explicit){
   const e=P.entries[i],t=S.typed[i];
-  if(S.solved.has(i)) return;
+  if(S.solved.has(i)||!isMyTurn()) return;
   const ok=t.length===e.len&&t.every((x,k)=>x===e.a[k]);
   if(ok){solve(i,false);return;}
   if(t.length>=e.len||explicit){
@@ -1471,6 +934,7 @@ function checkSolve(i,explicit){
     }
   }else setMsg('','');
 }
+
 function solve(i,revealed){
   const e=P.entries[i];
   S.solved.add(i);if(revealed) S.revealed.add(i);
@@ -1482,7 +946,21 @@ function solve(i,revealed){
     if(l&&l.some(x=>x.ei===i)){o.el.classList.remove('pop');void o.el.offsetWidth;o.el.classList.add('pop');}
   });
   markClues();
-  if(S.solved.size===P.entries.length){finish();return;}
+
+  if(mpRoom&&mpRef&&mpData&&!revealed){
+    const now=Date.now();
+    const elapsed=Math.max(0,now-(mpData.turnStart||now));
+    const updates={};
+    updates['solved/'+i]=mpRole;
+    if(mpRole===1){updates.p1Ms=(mpData.p1Ms||0)+elapsed;updates.p1Count=(mpData.p1Count||0)+1;updates.turn=2;}
+    else{updates.p2Ms=(mpData.p2Ms||0)+elapsed;updates.p2Count=(mpData.p2Count||0)+1;updates.turn=1;}
+    updates.turnStart=now;
+    if(S.solved.size===P.entries.length) updates.status='done';
+    mpRef.update(updates);
+    return;
+  }
+
+  if(S.solved.size===P.entries.length){finishSolo();return;}
   const n=P.entries.length;
   for(let k=1;k<=n;k++){
     const j=(i+k)%n;
@@ -1490,47 +968,45 @@ function solve(i,revealed){
   }
 }
 
-/* ---------- hint / reveal / give up ---------- */
+/* ---------- solo controls ---------- */
 $('#hint').addEventListener('click',()=>{
-  if(!S||S.done||S.solved.has(S.active)) return;
+  if(!S||S.done||mpRoom||S.solved.has(S.active)) return;
   const e=P.entries[S.active],t=S.typed[S.active];
   let k=0;while(k<t.length&&k<e.len&&t[k]===e.a[k])k++;
-  S.hints++;
-  S.typed[S.active]=e.a.slice(0,k+1);
+  S.hints++;S.typed[S.active]=e.a.slice(0,k+1);
   $('#ans').value=S.typed[S.active].join('');
   setMsg((k+1)+'వ అక్షరం చూపించాను.','');
-  refresh();
-  checkSolve(S.active,false);
+  refresh();checkSolve(S.active,false);
 });
 $('#reveal').addEventListener('click',()=>{
-  if(!S||S.done||S.solved.has(S.active)) return;
+  if(!S||S.done||mpRoom||S.solved.has(S.active)) return;
   solve(S.active,true);
 });
 let giveTimer=null;
 $('#giveup').addEventListener('click',()=>{
-  if(!S||S.done) return;
+  if(!S||S.done||mpRoom) return;
   const b=$('#giveup');
-  if(!giveTimer){
-    b.textContent='నిజంగానా? మళ్లీ నొక్కండి';
-    giveTimer=setTimeout(()=>{b.textContent='అన్నీ చూపించు';giveTimer=null;},3000);
-    return;
-  }
+  if(!giveTimer){b.textContent='నిజంగానా? మళ్లీ నొక్కండి';giveTimer=setTimeout(()=>{b.textContent='అన్నీ చూపించు';giveTimer=null;},3000);return;}
   clearTimeout(giveTimer);giveTimer=null;b.textContent='అన్నీ చూపించు';
   P.entries.forEach((e,i)=>{if(!S.solved.has(i)){S.solved.add(i);S.revealed.add(i);S.typed[i]=e.a.slice();}});
-  finish();
+  finishSolo();
 });
-$('#again').addEventListener('click',playAgain);
-$('#again2').addEventListener('click',playAgain);
-function playAgain(){startPuzzle(newSeed(),S?S.size:selectedSize());}
+$('#again').addEventListener('click',()=>startSolo(newSeed(),S?S.size:selectedSize()));
+$('#again2').addEventListener('click',()=>startSolo(newSeed(),S?S.size:selectedSize()));
 
-/* ---------- finish: show every meaning ---------- */
-function finish(){
-  S.done=true;clearInterval(timer);
-  refresh();markClues();
-  const secs=Math.floor((Date.now()-S.start)/1000);
-  const mine=S.solved.size-S.revealed.size;
-  $('#winTitle').textContent=S.revealed.size?'పజిల్ పూర్తయింది':'శభాష్! పజిల్ పూర్తయింది';
-  $('#winStats').textContent='సమయం '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' · మీరు రాసినవి '+mine+'/'+P.entries.length+' · సూచనలు '+S.hints+' · చూపించినవి '+S.revealed.size;
+/* ---------- lobby buttons ---------- */
+$('#copyLink').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('#inviteUrl').value);$('#copyLink').textContent='కాపీ అయింది ✓';}
+  catch(e){$('#inviteUrl').select();}
+});
+$('#waShare').addEventListener('click',()=>{
+  const text='పదవినోదం ఆడుదామా? ఈ లింక్‌తో నాతో జాయిన్ అవ్వండి (ఒక్కరే ఆడగలరు): '+$('#inviteUrl').value;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+});
+$('#cancelLobby').addEventListener('click',()=>leaveMP(true));
+
+/* ---------- finish screens ---------- */
+function renderLearn(){
   const ul=$('#learn');ul.innerHTML='';
   P.entries.forEach((e,i)=>{
     const li=document.createElement('li');
@@ -1540,17 +1016,28 @@ function finish(){
     li.querySelector('.e').textContent=e.w.e;
     ul.appendChild(li);
   });
-  $('#win').hidden=false;
-  $('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function finishSolo(){
+  S.done=true;clearInterval(timer);refresh();markClues();
+  const mine=S.solved.size-S.revealed.size;
+  $('#winTitle').textContent=S.revealed.size?'పజిల్ పూర్తయింది':'శభాష్! పజిల్ పూర్తయింది';
+  $('#winStats').textContent='సమయం '+fmtTime(Date.now()-S.start)+' · మీరు రాసినవి '+mine+'/'+P.entries.length+' · సూచనలు '+S.hints+' · చూపించినవి '+S.revealed.size;
+  renderLearn();$('#win').hidden=false;
+  $('#win').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function finishMP(){
+  S.done=true;clearInterval(timer);refresh();markClues();
+  const t1=mpData.p1Ms||0,t2=mpData.p2Ms||0;
+  const iWon=(mpRole===1&&t1<=t2)||(mpRole===2&&t2<t1);
+  const title=t1===t2?'ఆట సమంగా ముగిసింది!':(iWon?'శభాష్! మీరు గెలిచారు!':'మీ స్నేహితుడు గెలిచారు!');
+  $('#winTitle').textContent=title;
+  $('#winStats').textContent='ఆటగాడు 1 సమయం: '+fmtTime(t1)+' ('+(mpData.p1Count||0)+' పదాలు) · ఆటగాడు 2 సమయం: '+fmtTime(t2)+' ('+(mpData.p2Count||0)+' పదాలు)';
+  renderLearn();$('#win').hidden=false;
+  $('#win').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('#share').addEventListener('click',async()=>{
-  const url=location.href;
-  const secs=Math.floor((Date.now()-S.start)/1000);
-  const text='నేను చిత్రణ పదవినోదం పజిల్‌ను '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'లో పూర్తి చేశాను. ఇదే పజిల్ మీరూ ఆడండి: '+url;
-  try{
-    if(navigator.share){await navigator.share({text});}
-    else{await navigator.clipboard.writeText(text);$('#share').textContent='కాపీ అయింది ✓';}
-  }catch(e){}
+  const text='నేను చిత్రణ పదవినోదం ఆడాను! మీరూ ఆడండి: '+location.origin+location.pathname;
+  try{if(navigator.share) await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#share').textContent='కాపీ అయింది ✓';}}catch(e){}
 });
 
 /* ---------- on-screen Telugu keyboard ---------- */
@@ -1571,7 +1058,6 @@ $('#share').addEventListener('click',async()=>{
       const o=typeof x==='string'?{k:x,v:x}:x;
       const b=document.createElement('button');b.type='button';b.textContent=o.k;
       if(o.wide) b.classList.add('wide');
-      b.setAttribute('aria-label',o.v==='\b'?'delete':o.k);
       b.addEventListener('click',()=>{
         const inp=$('#ans');if(inp.disabled) return;
         if(o.v==='\b'){const a=Array.from(inp.value);a.pop();inp.value=a.join('');}
@@ -1603,15 +1089,20 @@ $('#share').addEventListener('click',async()=>{
 
 /* ---------- boot ---------- */
 function selectedSize(){const r=document.querySelector('input[name=size]:checked');return r?r.value:'m';}
-$('#play').addEventListener('click',()=>startPuzzle(newSeed(),selectedSize()));
+$('#play').addEventListener('click',()=>startSolo(newSeed(),selectedSize()));
+$('#playFriend').addEventListener('click',createFriendRoom);
+
 (async function(){
   const extra=await loadExtra();
   bank=await prepAsync(extra.length?BANK_RAW.concat(extra):BANK_RAW);
-  const playBtn=$('#play');
-  playBtn.disabled=false;
-  playBtn.innerHTML='పదవినోదం ఆడండి<small>PLAY PADAVINODAM</small>';
+  const p=$('#play'),pf=$('#playFriend');
+  p.disabled=false;pf.disabled=false;
+  p.innerHTML='ఒక్కరే ఆడండి<small>PLAY YOURSELF</small>';
+
+  const rm=/^#room=([A-Z0-9]{4,10})$/i.exec(location.hash);
+  if(rm){await joinFriendRoom(rm[1].toUpperCase());return;}
   const m=/^#p=(\d+)-([sml])$/.exec(location.hash);
-  if(m){const r=document.querySelector('input[name=size][value='+m[2]+']');if(r)r.checked=true;startPuzzle(+m[1],m[2]);}
+  if(m){const r=document.querySelector('input[name=size][value='+m[2]+']');if(r)r.checked=true;startSolo(+m[1],m[2]);}
 })();
 })();
 </script>
