@@ -339,7 +339,7 @@
 
       <div class="player-counter" id="playerCounter">
         <span>👥</span>
-        <span>ఇప్పటివరకు ఆడినవారు: <strong id="playCountDisplay">14,250</strong></span>
+        <span>ఇప్పటివరకు ఆడినవారు: <strong id="playCountDisplay">0</strong></span>
       </div>
 
       <div class="size-label">పజిల్ పరిమాణం · Size</div>
@@ -388,6 +388,10 @@
     </aside>
   </main>
 
+  <!-- Firebase SDK (Compat for simple single-file HTML usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
     // Size selector toggle
     document.querySelectorAll('.size-btn').forEach(btn => {
@@ -397,26 +401,64 @@
       });
     });
 
-    // Player counter using localStorage (swap with Firebase Realtime Database ref for global live count)
-    const COUNTER_KEY = 'padavinodam_play_count';
-    const BASE_COUNT = 14250;
+    // =========================================================================
+    // REAL GLOBAL PLAYER COUNTER (Firebase Realtime Database)
+    // =========================================================================
+    // Paste your existing Firebase Realtime Database config here from your
+    // Firebase Console (Project Settings -> General -> Your apps -> SDK setup)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBehAMxXglcd2y4u8Zp8fMdoC0CYk7NlSM",
+      authDomain: "chitrana-padavinodam.firebaseapp.com",
+      databaseURL: "https://chitrana-padavinodam-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "chitrana-padavinodam",
+      storageBucket: "chitrana-padavinodam.firebasestorage.app",
+      messagingSenderId: "473785441131",
+      appId: "1:473785441131:web:403fafcf3a6d856c6d0a2e",
+      measurementId: "G-J1H4E6880C"
+    };
 
-    function getPlayCount() {
-      const stored = parseInt(localStorage.getItem(COUNTER_KEY), 10);
-      return Number.isFinite(stored) ? stored : BASE_COUNT;
-    }
+    const countDisplay = document.getElementById('playCountDisplay');
+    let totalPlaysRef = null;
 
     function renderPlayCount(count) {
-      document.getElementById('playCountDisplay').textContent = count.toLocaleString('en-IN');
+      const safeCount = Number.isFinite(count) && count >= 0 ? count : 0;
+      countDisplay.textContent = safeCount.toLocaleString('en-IN');
+    }
+
+    const isFirebaseConfigured =
+      firebaseConfig.databaseURL &&
+      !firebaseConfig.databaseURL.includes('YOUR_PROJECT_ID');
+
+    if (isFirebaseConfigured && typeof firebase !== 'undefined') {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      totalPlaysRef = firebase.database().ref('padavinodam/totalPlays');
+
+      // Listen for live updates across all visitors worldwide
+      totalPlaysRef.on('value', (snapshot) => {
+        const val = snapshot.val();
+        renderPlayCount(val === null ? 0 : Number(val));
+      });
+    } else {
+      // Fallback to localStorage only until firebaseConfig is filled in
+      const COUNTER_KEY = 'padavinodam_play_count';
+      const stored = parseInt(localStorage.getItem(COUNTER_KEY), 10);
+      renderPlayCount(Number.isFinite(stored) && stored >= 0 ? stored : 0);
     }
 
     function incrementPlayCount() {
-      const next = getPlayCount() + 1;
-      localStorage.setItem(COUNTER_KEY, String(next));
-      renderPlayCount(next);
+      if (totalPlaysRef) {
+        // Atomic transaction so simultaneous players never overwrite each other
+        totalPlaysRef.transaction((current) => (current || 0) + 1);
+      } else {
+        const COUNTER_KEY = 'padavinodam_play_count';
+        const stored = parseInt(localStorage.getItem(COUNTER_KEY), 10);
+        const next = (Number.isFinite(stored) && stored >= 0 ? stored : 0) + 1;
+        localStorage.setItem(COUNTER_KEY, String(next));
+        renderPlayCount(next);
+      }
     }
-
-    renderPlayCount(getPlayCount());
 
     document.getElementById('playSoloBtn').addEventListener('click', () => {
       incrementPlayCount();
