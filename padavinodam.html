@@ -308,7 +308,7 @@ footer a{color:var(--snuff)}
   <a href="/">చిత్రణ · Chitrana</a> · <a href="https://www.instagram.com/thetelugupunology/" rel="noopener">@thetelugupunology</a>
 </footer>
 
-<!-- ============ FIREBASE SDK (compat for single-file simplicity) ============ -->
+<!-- ============ FIREBASE SDK ============ -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
@@ -522,6 +522,33 @@ function finalize(res,words){
   entries.sort((x,y)=>x.n-y.n||(x.dir==='A'?-1:1));
   return {rows,cols,cells,entries,numAt};
 }
+
+/* Serialize / Deserialize puzzle so Firebase stores the exact grid for both players */
+function serializePuzzle(p){
+  const numObj={};
+  p.numAt.forEach((v,k)=>{numObj[k]=v;});
+  return {
+    rows:p.rows,
+    cols:p.cols,
+    entries:p.entries.map(e=>({
+      dir:e.dir,r:e.r,c:e.c,len:e.len,n:e.n,
+      a:e.a,
+      w:{t:e.w.t,c:e.w.c||'',e:e.w.e||''}
+    })),
+    numObj
+  };
+}
+function deserializePuzzle(d){
+  const cells=Array.from({length:d.rows},()=>Array(d.cols).fill(null));
+  const numAt=new Map();
+  if(d.numObj){Object.keys(d.numObj).forEach(k=>numAt.set(+k,d.numObj[k]));}
+  const entries=(d.entries||[]).map(e=>{
+    const dr=e.dir==='D'?1:0,dc=e.dir==='A'?1:0;
+    for(let i=0;i<e.a.length;i++) cells[e.r+dr*i][e.c+dc*i]=e.a[i];
+    return {dir:e.dir,r:e.r,c:e.c,len:e.len,n:e.n,a:e.a,w:e.w};
+  });
+  return {rows:d.rows,cols:d.cols,cells,entries,numAt};
+}
 </script>
 
 <!-- ============ PAGE + MULTIPLAYER CODE ============ -->
@@ -618,12 +645,20 @@ function leaveMP(goHome){
 function genRoomId(){return Math.random().toString(36).substring(2,8).toUpperCase();}
 
 async function createFriendRoom(){
+  const pf=$('#playFriend');
+  if(pf){pf.disabled=true;pf.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
   const size=selectedSize();
   const seed=newSeed();
+  const opt=SIZES[size]||SIZES.m;
+  const generated=await generateAsync(bank,opt,mulberry32(seed));
+  if(pf){pf.disabled=false;pf.innerHTML='స్నేహితుడితో ఆడండి<small>PLAY WITH FRIEND</small>';}
+  if(!generated){alert('పజిల్ తయారు చేయడానికి సరిపడా పదాలు లేవు.');return;}
+
   const roomId=genRoomId();
   const ref=db.ref('rooms/'+roomId);
   await ref.set({
     seed,size,
+    puzzle:serializePuzzle(generated),
     status:'waiting',
     p1:myToken,
     p2:null,
@@ -631,7 +666,8 @@ async function createFriendRoom(){
     p1Ms:0,p2Ms:0,
     p1Count:0,p2Count:0,
     turnStart:Date.now(),
-    solved:{}
+    solved:{},
+    revealedWords:{}
   });
   mpRoom=roomId;mpRole=1;mpRef=ref;
   const invite=location.origin+location.pathname+'#room='+roomId;
@@ -668,7 +704,6 @@ async function joinFriendRoom(roomId){
     mpRoom=roomId;mpRole=2;mpRef=ref;
     listenRoom(ref);return;
   }
-  /* Transaction guarantees ONLY ONE second player can claim the room */
   const tx=await ref.transaction(cur=>{
     if(!cur) return cur;
     if(cur.status==='waiting'&&!cur.p2){
@@ -678,7 +713,7 @@ async function joinFriendRoom(roomId){
       cur.turnStart=Date.now();
       return cur;
     }
-    return; /* abort if already full */
+    return;
   });
   if(!tx.committed){
     $('#lobbyTitle').textContent='ఈ ఆట నిండిపోయింది';
@@ -701,16 +736,23 @@ function listenRoom(ref){
       $('#lobbyStatus').textContent='స్నేహితుడి కోసం వేచి ఉన్నాము…';
       return;
     }
-    if(!P||S.seed!==d.seed||S.size!==d.size){
-      await buildPuzzleState(d.seed,d.size,true);
+    /* Load the EXACT puzzle stored in Firebase so both players always see the same grid */
+    if(!P||!S||S.seed!==d.seed||S.size!==d.size){
+      if(d.puzzle){
+        loadSharedPuzzle(d.seed,d.size,deserializePuzzle(d.puzzle));
+      }else{
+        await buildPuzzleState(d.seed,d.size,true);
+      }
     }
-    /* Sync solved words */
+    /* Sync solved & revealed words */
     const solvedObj=d.solved||{};
+    const revObj=d.revealedWords||{};
     let changed=false;
     for(const k of Object.keys(solvedObj)){
       const i=+k;
-      if(!S.solved.has(i)){
+      if(P.entries[i]&&!S.solved.has(i)){
         S.solved.add(i);
+        if(revObj[k]) S.revealed.add(i);
         S.typed[i]=P.entries[i].a.slice();
         changed=true;
       }
@@ -721,12 +763,27 @@ function listenRoom(ref){
   });
 }
 
+function loadSharedPuzzle(seed,size,puzzleObj){
+  P=puzzleObj;
+  S={seed,size,solved:new Set(),revealed:new Set(),typed:P.entries.map(()=>[]),active:0,hints:0,start:Date.now(),done:false};
+  $('#win').hidden=true;
+  buildGrid();buildClues();
+  show('game');
+  setActive(0,true);
+  clearInterval(timer);
+  timer=setInterval(tickMP,500);
+}
+
 function updateMPUI(){
   if(!mpData) return;
   $('#clocks').hidden=false;
   $('#turnBanner').hidden=false;
   $('#timer').hidden=true;
-  $('#again').hidden=true;$('#hint').hidden=true;$('#reveal').hidden=true;$('#giveup').hidden=true;
+  /* Hide New Puzzle & Show All in friend mode; KEEP Hint & Reveal Word */
+  $('#again').hidden=true;
+  $('#giveup').hidden=true;
+  $('#hint').hidden=false;
+  $('#reveal').hidden=false;
 
   const isP1=mpRole===1;
   $('#p1Name').textContent=isP1?'మీరు (ఆటగాడు 1)':'స్నేహితుడు (ఆటగాడు 1)';
@@ -745,7 +802,12 @@ function updateMPUI(){
     tb.textContent='స్నేహితుడి వంతు… మీ గడియారం ఆపబడింది.';tb.className='turn-banner';
   }
   const inp=$('#ans');
-  if(S&&P){inp.disabled=S.solved.has(S.active)||!isMyTurn();}
+  if(S&&P){
+    const locked=S.solved.has(S.active)||!isMyTurn();
+    inp.disabled=locked;
+    $('#hint').disabled=!isMyTurn()||S.solved.has(S.active)||mpData.status==='done';
+    $('#reveal').disabled=!isMyTurn()||S.solved.has(S.active)||mpData.status==='done';
+  }
   tickMP();
 }
 
@@ -782,6 +844,7 @@ async function startSolo(seed,size){
   if(playBtn){playBtn.disabled=true;playBtn.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
   await new Promise(res=>setTimeout(res,16));
   leaveMP(false);
+  $('#hint').disabled=false;$('#reveal').disabled=false;
   history.replaceState(null,'','#p='+seed+'-'+size);
   await buildPuzzleState(seed,size,false);
   busy=false;
@@ -900,7 +963,12 @@ function setActive(i,noFocus){
   $('#aclue').innerHTML='<b>'+e.n+' '+(e.dir==='A'?'అడ్డం':'నిలువు')+'</b>'+escapeHtml(e.w.c||'')+' <span>('+e.len+' అక్షరాలు)</span>';
   const inp=$('#ans');
   inp.value=S.solved.has(i)?e.w.t:S.typed[i].join('');
-  inp.disabled=S.solved.has(i)||!isMyTurn();
+  const locked=S.solved.has(i)||!isMyTurn();
+  inp.disabled=locked;
+  if(mpRoom){
+    $('#hint').disabled=locked||!mpData||mpData.status==='done';
+    $('#reveal').disabled=locked||!mpData||mpData.status==='done';
+  }
   setMsg(S.solved.has(i)?'ఈ పదం పూర్తయింది.':(!isMyTurn()?'స్నేహితుడి వంతు కోసం వేచి ఉండండి…':''),'');
   refresh();markClues();
   if(!noFocus&&!inp.disabled&&$('#kb').hidden) inp.focus({preventScroll:true});
@@ -947,13 +1015,14 @@ function solve(i,revealed){
   });
   markClues();
 
-  if(mpRoom&&mpRef&&mpData&&!revealed){
+  if(mpRoom&&mpRef&&mpData){
     const now=Date.now();
     const elapsed=Math.max(0,now-(mpData.turnStart||now));
     const updates={};
     updates['solved/'+i]=mpRole;
-    if(mpRole===1){updates.p1Ms=(mpData.p1Ms||0)+elapsed;updates.p1Count=(mpData.p1Count||0)+1;updates.turn=2;}
-    else{updates.p2Ms=(mpData.p2Ms||0)+elapsed;updates.p2Count=(mpData.p2Count||0)+1;updates.turn=1;}
+    if(revealed) updates['revealedWords/'+i]=true;
+    if(mpRole===1){updates.p1Ms=(mpData.p1Ms||0)+elapsed;if(!revealed) updates.p1Count=(mpData.p1Count||0)+1;updates.turn=2;}
+    else{updates.p2Ms=(mpData.p2Ms||0)+elapsed;if(!revealed) updates.p2Count=(mpData.p2Count||0)+1;updates.turn=1;}
     updates.turnStart=now;
     if(S.solved.size===P.entries.length) updates.status='done';
     mpRef.update(updates);
@@ -968,9 +1037,9 @@ function solve(i,revealed){
   }
 }
 
-/* ---------- solo controls ---------- */
+/* ---------- hint / reveal / give up ---------- */
 $('#hint').addEventListener('click',()=>{
-  if(!S||S.done||mpRoom||S.solved.has(S.active)) return;
+  if(!S||S.done||!isMyTurn()||S.solved.has(S.active)) return;
   const e=P.entries[S.active],t=S.typed[S.active];
   let k=0;while(k<t.length&&k<e.len&&t[k]===e.a[k])k++;
   S.hints++;S.typed[S.active]=e.a.slice(0,k+1);
@@ -979,7 +1048,7 @@ $('#hint').addEventListener('click',()=>{
   refresh();checkSolve(S.active,false);
 });
 $('#reveal').addEventListener('click',()=>{
-  if(!S||S.done||mpRoom||S.solved.has(S.active)) return;
+  if(!S||S.done||!isMyTurn()||S.solved.has(S.active)) return;
   solve(S.active,true);
 });
 let giveTimer=null;
