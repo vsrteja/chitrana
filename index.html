@@ -365,6 +365,19 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .product .img img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
 .cover figcaption { font: 600 .9rem var(--f-body); margin-top: 10px; }
 .lb-inner img { cursor: default; }
+/* share panel in the comic viewer */
+.lb-share { padding: 10px 18px 12px; border-top: 1px solid var(--line); }
+.lb-share[hidden] { display: none; }
+.lb-inner.has-share img { max-height: calc(92vh - 160px); max-height: calc(92dvh - 160px); }
+.lb-actions { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lb-actions button, .lb-actions a { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--pale); color: var(--ink); cursor: pointer; padding: 0; text-decoration: none; }
+.lb-actions button:hover, .lb-actions a:hover { background: var(--ink); color: var(--pale); }
+.lb-actions button.sh-primary { background: var(--ink); color: var(--pale); }
+.lb-actions button.sh-primary:hover { background: var(--mustard-deep); border-color: var(--mustard-deep); }
+.lb-status { margin: 8px 0 0; text-align: center; font: 600 .82rem var(--f-body); color: var(--mustard-deep); }
+.lb-status:empty { display: none; }
+@media (max-width: 560px) { .lb-share { padding: 8px 10px 10px; } .lb-actions { gap: 6px; } .lb-actions button, .lb-actions a { width: 42px; height: 42px; } .lb-inner.has-share img { max-height: calc(92vh - 190px); max-height: calc(92dvh - 190px); } }
+
 
 /* shop */
 .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -1036,6 +1049,12 @@ header.top .parrot-flight { position: absolute; top: 9px; right: 13px; bottom: 4
           <div class="lb-bar"><div><strong id="lbTitle"></strong><span id="lbDesc"></span></div>
             <div class="lb-ctrl"><button type="button" id="lbPrev" aria-label="Previous">←</button><span id="lbCount"></span><button type="button" id="lbNext" aria-label="Next">→</button><button type="button" id="lbClose" aria-label="Close">✕</button></div>
           </div>
+          <div class="lb-share" id="lbShare" hidden>
+          <div class="lb-actions">
+            <button type="button" class="sh-primary" id="shNative" aria-label="Share picture" title="Share"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+          </div>
+          <p class="lb-status" id="shStatus" role="status" aria-live="polite"></p>
+        </div>
         </div>
       </dialog>
     </div>
@@ -1182,7 +1201,73 @@ function chitranaInit() {
     lbImg.dataset.raw = img.dataset.raw || ''; lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt;
     var tag = a.querySelector('.tag'), tt = a.dataset.title || ''; lbTitle.textContent = tt || (tag ? tag.textContent : 'Cover'); lbDesc.textContent = tt && tag ? tag.textContent : '';
     lbCount.textContent = (cur + 1) + ' / ' + list.length;
+    updateShare(a);
   }
+  /* ---- sharing (comics only) ---- */
+  var SITE = 'chitrana.in', SITE_URL = 'https://chitrana.in';
+  var shBox = document.getElementById('lbShare'), shStatus = document.getElementById('shStatus');
+  var shNative = document.getElementById('shNative');
+  var shCur = null, shFile = null, shPromise = null, shTimer = null;
+  function say(t) { shStatus.textContent = t; clearTimeout(shTimer); if (t) shTimer = setTimeout(function () { shStatus.textContent = ''; }, 5000); }
+  function segText(a) { var t = a.querySelector('.tag'); return (t ? t.textContent : '').split(' \u00b7 ').join(' & '); }
+  function captionFor(a) { return 'This comic is from the ' + segText(a) + ' segment of Chitrana. See more such comics at ' + SITE; }
+  function linkFor(a) { return SITE_URL + '/#c=' + a.dataset.id; }
+  function prepare(a) {
+    shFile = null;
+    shPromise = new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+        c.toBlob(function (b) { if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', 0.95);
+      };
+      im.onerror = rej;
+      im.src = a.querySelector('img').dataset.raw || a.querySelector('img').src;
+    }).then(function (b) {
+      if (shCur === a) {
+        try { shFile = new File([b], 'chitrana-' + a.dataset.id + '.jpg', { type: 'image/jpeg' }); } catch (e) { shFile = null; }
+      }
+      return b;
+    });
+    shPromise.catch(function () { if (shCur === a) say('Could not prepare the picture. Try Save image or the links below.'); });
+  }
+  function updateShare(a) {
+    var on = !set && a && a.dataset.id;
+    shBox.hidden = !on; lb.querySelector('.lb-inner').classList.toggle('has-share', !!on);
+    if (!on) { shCur = null; return; }
+    shCur = a; say('');
+    var cap = captionFor(a), link = linkFor(a), q = encodeURIComponent;
+    prepare(a);
+  }
+  function autoCopy(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () {}); } catch (e) {} }
+  function saveImage(a) {
+    if (!shPromise) return;
+    shPromise.then(function (b) {
+      var u = URL.createObjectURL(b), l = document.createElement('a');
+      l.href = u; l.download = 'chitrana-' + a.dataset.id + '.jpg'; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      say('Picture saved and caption copied. Post it from your gallery.');
+    }, function () { say('Could not save the picture.'); });
+  }
+  shNative.addEventListener('click', function () {
+    var a = shCur; if (!a) return;
+    var cap = captionFor(a);
+    autoCopy(cap);
+    if (!shFile) { say('Getting the picture ready, tap Share again in a moment.'); return; }
+    var data = { files: [shFile], text: cap, title: 'Chitrana' };
+    if (navigator.canShare && navigator.canShare(data)) {
+      say('Caption copied too. Paste it if the app leaves it out.');
+      navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') say('Sharing did not open. Try again.'); });
+    } else saveImage(a); /* desktop browsers without a share sheet: save the picture instead */
+  });
+  function openFromHash() {
+    var m = /^#c=([\w-]+)$/.exec(location.hash); if (!m) return;
+    var a = document.querySelector('.art[data-id="' + m[1] + '"]'); if (!a) return;
+    set = null; filter('all'); show(visible().indexOf(a));
+    if (lb.showModal) { if (!lb.open) lb.showModal(); } else lb.setAttribute('open', '');
+    document.getElementById('illustrations').scrollIntoView();
+  }
+
   arts.forEach(function (a) {
     a.querySelector('.art-btn').addEventListener('click', function () {
       set = null; show(visible().indexOf(a));
@@ -1218,7 +1303,7 @@ function chitranaInit() {
     if (cats.indexOf(h) > -1) { filter(h); document.getElementById('illustrations').scrollIntoView(); }
     else if (h === 'illustrations') filter('all');
   }
-  window.addEventListener('hashchange', route); route();
+  window.addEventListener('hashchange', function () { route(); openFromHash(); }); route(); openFromHash();
 
   var qrBox = document.getElementById('qrReveal');
   if (qrBox) qrBox.addEventListener('click', function () {
@@ -1274,7 +1359,7 @@ function chitranaInit() {
         count[cats[0]] = (count[cats[0]] || 0) + 1;
         var label = cats.map(function (k) { return LABEL[k] || k; }).join(' \u00b7 ');
         var alt = c.title || ((LABEL[cats[0]] || cats[0]) + ' cartoon ' + count[cats[0]] + ' by Teja');
-        return '<article class="art" data-cat="' + esc(cats.join(' ')) + '" data-title="' + esc(c.title || '') + '">' +
+        return '<article class="art" data-id="' + esc(rel(c.image).replace(/\.[^.\/]+$/, '')) + '" data-cat="' + esc(cats.join(' ')) + '" data-title="' + esc(c.title || '') + '">' +
           '<button type="button" class="art-btn" aria-label="Open ' + esc(alt) + '">' + imgTag(c.image, 800, alt) +
           '<span class="tag">' + esc(label) + '</span>' + '</button>' + (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '</article>';
       }).join(''));
