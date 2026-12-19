@@ -1339,7 +1339,7 @@ function chitranaInit() {
   if (qrBox) qrBox.addEventListener('click', function () {
     var box = document.getElementById('qrBox'); box.classList.remove('masked');
     box.querySelector('img').removeAttribute('aria-hidden');
-    document.getElementById('qrCap').textContent = 'Scan with PhonePe or any UPI app';
+    document.getElementById('qrCap').textContent = 'Scan and pay with any UPI app';
     document.getElementById('upiRow').hidden = false;
   });
   document.querySelectorAll('[data-copy]').forEach(function (b) {
