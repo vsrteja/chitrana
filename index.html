@@ -499,11 +499,13 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .qr-card figcaption { margin-top: 14px; font-size: .88rem; color: var(--ink-soft); }
 nav.menu a.patron-link { white-space: nowrap; }
 /* About picture: binder clip holding the photos, cut out, with a soft real-looking shadow */
-.about-grid { grid-template-columns: 1.15fr 2fr; align-items: center; }
+.about-grid { grid-template-columns: 1.5fr 2fr; align-items: center; }
 .portrait { margin-top: 14px; align-self: center; }
 .portrait::before { display: none; }
-.portrait img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.5px rgba(40,28,14,.30)) drop-shadow(0 9px 10px rgba(40,28,14,.26)) drop-shadow(0 24px 22px rgba(40,28,14,.16)); }
-@media (max-width: 860px) { .portrait { max-width: 300px; margin-top: 18px; } }
+.portrait img { display: block; width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; }
+@media (max-width: 860px) { .portrait { margin-top: 18px; } }
 
 /* UPI ID under the QR, with a copy button */
 .upi-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
@@ -555,7 +557,7 @@ footer .wrap { padding-block: 80px 36px; }
   .hero .wrap, .sec-head, .about-grid, .foot-top { grid-template-columns: 1fr; }
   .hero aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
   .steps, .shop-grid { grid-template-columns: 1fr 1fr; }
-  .portrait { max-width: 260px; }
+  .portrait { max-width: min(100%, 380px); }
   section.block { padding-block: 72px; }
 }
 @media (max-width: 560px) {
@@ -1028,7 +1030,7 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
         <div><div class="kicker">About</div><h2>Hi, I'm Teja.</h2></div>
       </div>
       <div class="about-grid">
-        <figure class="portrait"><img id="aboutPhoto" src="about-teja.webp" width="1665" height="2367" alt="Teja standing at a carved temple wall, photos held together with a binder clip" decoding="async"></figure>
+        <figure class="portrait"><img id="aboutPhoto" src="about-teja-v5.webp" width="1800" height="2430" alt="Teja standing at a carved temple wall, photos held together with a binder clip" decoding="async"></figure>
         <div class="about-text" id="aboutText"></div>
       </div>
     </div>
