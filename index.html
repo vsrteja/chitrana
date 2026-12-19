@@ -434,6 +434,18 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 @media (min-width: 701px) { .sc-stage { --k: .56; } .sc-inner { padding: 0 4%; } .sc-slot { left: var(--cxd, var(--cx)); } .sc-top { padding-top: calc(22% + 78px); } .sc-table { aspect-ratio: 1412 / 150; } }
 @media (prefers-reduced-motion: reduce) { .sc-slot, .sc-it, .sc-note, .sc-contact { transition: none !important; } }
 
+
+/* scrolling announcement line */
+.mq { max-width: 960px; margin: 14px auto 0; background: #c8102e; color: #fbf4d6; border-radius: 12px; overflow: hidden; padding: 11px 0; }
+.mq-track { display: flex; width: max-content; animation: mqScroll 26s linear infinite; will-change: transform; }
+.mq:hover .mq-track { animation-play-state: paused; }
+.mq-group { display: flex; flex: none; align-items: center; }
+.mq-item { font: 600 1.05rem/1.3 var(--f-body); letter-spacing: .01em; white-space: nowrap; }
+.mq-dot { margin: 0 1.1em; font-size: .8rem; opacity: .85; }
+.mq-static { display: none; margin: 0; text-align: center; padding: 0 14px; font: 600 1rem/1.4 var(--f-body); }
+@keyframes mqScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 700px) { .mq { padding: 10px 0; border-radius: 10px; } .mq-item { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .mq-track { display: none; } .mq-static { display: block; } }
 /* works */
 /* works */
 .work-cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
@@ -1171,6 +1183,10 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
           <svg class="sc-arrow" id="scArrow" aria-hidden="true"></svg>
           <div class="sc-note" id="scNote" aria-live="polite"><b></b><span></span></div>
         </div>
+      </div>
+      <div class="mq" role="note" aria-label="Chitrana 2028 Planner will be a highlight, you'll love it for sure!">
+        <div class="mq-track" aria-hidden="true"><span class="mq-group"><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span><span class="mq-group"><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span></div>
+        <p class="mq-static">Chitrana 2028 Planner will be a highlight, you&rsquo;ll love it for sure!</p>
       </div>
     </div>
   </section>
