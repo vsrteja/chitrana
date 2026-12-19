@@ -669,7 +669,7 @@ h2 .jc.cap.cap-l { font-family: 'Cormorant Garamond', Georgia, serif; font-style
 .btn, .filters button, .qr-reveal, .contact .go, .contact button[data-copy], .upi-row button[data-copy] { isolation: isolate; -webkit-tap-highlight-color: transparent; }
 .btn, .filters button, .contact .go, .contact button[data-copy], .upi-row button[data-copy] { position: relative; }
 /* glossy sheen across the top of every bubble */
-.btn::after, .filters button::after, .qr-reveal::after, .contact .go::after, .contact button[data-copy], .upi-row button[data-copy]::after {
+.btn::after, .filters button::after, .qr-reveal::after, .contact .go::after, .contact button[data-copy]::after, .upi-row button[data-copy]::after {
   content: ""; position: absolute; left: 9%; right: 9%; top: 2px; height: 42%; border-radius: 99px; pointer-events: none; z-index: -1;
   background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0));
 }
@@ -677,7 +677,7 @@ h2 .jc.cap.cap-l { font-family: 'Cormorant Garamond', Georgia, serif; font-style
 .btn.line:hover::after { background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0)); }
 .contact .go::after { border-radius: 50%; left: 14%; right: 14%; }
 .btn, .filters button, .qr-reveal, .contact .go, .contact button[data-copy], .upi-row button[data-copy], nav.menu a, nav.menu button.drop { transition: background .2s, color .2s, transform .2s, scale .12s ease; }
-.btn:active, .filters button:active, .qr-reveal:active, .contact .go:active, .contact button[data-copy], .upi-row button[data-copy]:active { scale: .94; }
+.btn:active, .filters button:active, .qr-reveal:active, .contact .go:active, .contact button[data-copy]:active, .upi-row button[data-copy]:active { scale: .94; }
 nav.menu a:active, nav.menu button.drop:active { transform: none; scale: .94; }
 .wob { animation: wobble .6s cubic-bezier(.3,1,.4,1); }
 @keyframes wobble {
