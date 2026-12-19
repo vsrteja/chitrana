@@ -1225,9 +1225,20 @@ function chitranaInit() {
     shPromise = new Promise(function (res, rej) {
       var im = new Image();
       im.onload = function () {
-        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
-        c.toBlob(function (b) { if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', 0.95);
+        /* the shared copy gets a footer strip with the site line, so it travels with the picture on every app */
+        var w = im.naturalWidth, h = im.naturalHeight, strip = Math.max(56, Math.round(w * 0.075));
+        var font = function (px) { return '400 ' + px + 'px Marcellus, Georgia, serif'; };
+        (document.fonts && document.fonts.load ? document.fonts.load(font(32)).catch(function () {}) : Promise.resolve()).then(function () {
+          var c = document.createElement('canvas'); c.width = w; c.height = h + strip;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0);
+          x.fillStyle = '#fbf1d4'; x.fillRect(0, h, w, strip);
+          x.fillStyle = '#d4a017'; x.fillRect(0, h, w, Math.max(2, Math.round(strip * 0.05)));
+          var line = 'See more such comics at ' + SITE, px = Math.round(strip * 0.42);
+          x.font = font(px); while (x.measureText(line).width > w * 0.92 && px > 10) { px -= 1; x.font = font(px); }
+          x.fillStyle = '#3d322b'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.fillText(line, w / 2, h + strip / 2 + strip * 0.02);
+          c.toBlob(function (b) { if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', 0.95);
+        });
       };
       im.onerror = rej;
       im.src = a.querySelector('img').dataset.raw || a.querySelector('img').src;
