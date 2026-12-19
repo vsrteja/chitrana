@@ -1233,10 +1233,14 @@ function chitranaInit() {
           var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0);
           x.fillStyle = '#fbf1d4'; x.fillRect(0, h, w, strip);
           x.fillStyle = '#d4a017'; x.fillRect(0, h, w, Math.max(2, Math.round(strip * 0.05)));
-          var line = 'See more such comics at ' + SITE, px = Math.round(strip * 0.42);
-          x.font = font(px); while (x.measureText(line).width > w * 0.92 && px > 10) { px -= 1; x.font = font(px); }
-          x.fillStyle = '#3d322b'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.fillText(line, w / 2, h + strip / 2 + strip * 0.02);
+          var pre = 'See more such comics on the website ', px = Math.round(strip * 0.42), cy = h + strip / 2 + strip * 0.02, bold, tw, total;
+          function measure() { x.font = font(px); bold = Math.max(1, px * 0.028); tw = x.measureText(pre).width; total = tw + x.measureText(SITE).width + bold; }
+          measure(); while (total > w * 0.92 && px > 10) { px -= 1; measure(); }
+          var left = (w - total) / 2;
+          x.fillStyle = '#3d322b'; x.textAlign = 'left'; x.textBaseline = 'middle';
+          x.fillText(pre, left, cy);
+          x.strokeStyle = '#3d322b'; x.lineWidth = bold; x.lineJoin = 'round'; /* light faux-bold for the web address */
+          x.strokeText(SITE, left + tw, cy); x.fillText(SITE, left + tw, cy);
           c.toBlob(function (b) { if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', 0.95);
         });
       };
