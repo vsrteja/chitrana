@@ -498,6 +498,13 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .qr-box:not(.masked) .qr-reveal { display: none; }
 .qr-card figcaption { margin-top: 14px; font-size: .88rem; color: var(--ink-soft); }
 nav.menu a.patron-link { white-space: nowrap; }
+/* About picture: binder clip holding the photos, cut out, with a soft real-looking shadow */
+.about-grid { grid-template-columns: 1.15fr 2fr; align-items: center; }
+.portrait { margin-top: 14px; align-self: center; }
+.portrait::before { display: none; }
+.portrait img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.5px rgba(40,28,14,.30)) drop-shadow(0 9px 10px rgba(40,28,14,.26)) drop-shadow(0 24px 22px rgba(40,28,14,.16)); }
+@media (max-width: 860px) { .portrait { max-width: 300px; margin-top: 18px; } }
+
 /* UPI ID under the QR, with a copy button */
 .upi-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .upi-row[hidden] { display: none; }
@@ -1021,7 +1028,7 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
         <div><div class="kicker">About</div><h2>Hi, I'm Teja.</h2></div>
       </div>
       <div class="about-grid">
-        <figure class="portrait"><div class="portrait-frame"><img id="aboutPhoto" src="teja-full.webp" width="1100" height="1612" alt="Teja, the illustrator behind Chitrana" decoding="async"></div></figure>
+        <figure class="portrait"><img id="aboutPhoto" src="about-teja.webp" width="1665" height="2367" alt="Teja standing at a carved temple wall, photos held together with a binder clip" decoding="async"></figure>
         <div class="about-text" id="aboutText"></div>
       </div>
     </div>
@@ -1370,7 +1377,7 @@ function chitranaInit() {
   Promise.all(['about', 'anatomy', 'illustrations', 'covers', 'works', 'works-books', 'works-editorial', 'works-brand', 'works-interior', 'works-merch', 'works-comics'].map(load)).then(function (d) {
     var about = d[0], anat = d[1], ill = d[2], cov = d[3], works = d[4];
     if (about) {
-      if (about.photo) { var ph = document.getElementById('aboutPhoto'); ph.dataset.raw = rel(about.photo); ph.onerror = function () { this.onerror = null; this.src = this.dataset.raw; }; ph.src = pic(about.photo, 1080); }
+      /* the About picture is the fixed clip-and-photos image (about-teja.webp) */
       set('aboutText', (about.lead ? '<p>' + esc(about.lead) + '</p>' : '') +
         (about.paragraphs || []).map(function (p) { return '<p>' + esc(p.text || p) + '</p>'; }).join('') +
         '<div class="tags">' + (about.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>');
