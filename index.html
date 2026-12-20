@@ -391,46 +391,27 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .product p { margin: 0; color: var(--ink-soft); font-size: .93rem; }
 .soon { align-self: flex-start; font: 600 .75rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--pale); padding: 4px 10px; border-radius: 99px; }
 
-/* ===== Shop: interactive table ===== */
-.sc-hint { margin: 0 0 4px; text-align: center; color: var(--ink-soft); font-size: .95rem; }
-.sc-stage { position: relative; max-width: 1040px; margin: 0 auto; -webkit-tap-highlight-color: transparent; }
-.sc-top { position: relative; width: 100%; padding-top: 37%; }
-.sc-table { position: relative; width: 100%; }
-.sc-table > img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.sc-slot { position: absolute; bottom: -.35%; left: var(--cx); width: var(--w); transform: translateX(-50%); transition: filter .45s ease, opacity .45s ease; }
-.sc-slot .sc-contact { position: absolute; left: -4%; right: -4%; bottom: -1.2%; height: 6%; background: radial-gradient(ellipse at center, rgba(40,28,18,.42), rgba(40,28,18,0) 68%); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
-.sc-it { all: unset; box-sizing: border-box; display: block; position: relative; width: 100%; cursor: pointer; aspect-ratio: var(--ar); transform-origin: 50% 100%; transform: perspective(760px) rotateX(-4deg) rotate(var(--rot, 0deg)); transition: transform .55s cubic-bezier(.2,.9,.25,1.15), filter .5s ease; filter: drop-shadow(9px 5px 7px rgba(48,34,20,.32)); }
-.sc-it:focus-visible { outline: 3px solid var(--mustard-deep); outline-offset: 6px; border-radius: 6px; }
-@media (hover:hover) { .sc-stage:not(.has-sel) .sc-it:hover { transform: perspective(760px) rotateX(-4deg) rotate(var(--rot, 0deg)) translateY(-4%) scale(1.03); } }
-.sc-stage.has-sel .sc-slot:not(.on) { filter: blur(3.2px) saturate(.75); opacity: .55; }
-.sc-stage.has-sel .sc-slot:not(.on) .sc-contact { opacity: .4; }
-.sc-slot.on { z-index: 6; }
-.sc-slot.on .sc-it { transform: perspective(760px) rotateX(0deg) rotate(0deg) translateY(-15%) scale(1.22); filter: drop-shadow(14px 16px 12px rgba(48,34,20,.34)); }
-.sc-slot.on .sc-contact { transform: scale(.78); opacity: .55; }
+/* ===== Shop: books on a table ===== */
+.sc-stage { position: relative; max-width: 760px; margin: 8px auto 0; }
+.sc-frame { border: 2px solid var(--ink); border-radius: 18px; background: rgba(255,253,240,.5); overflow: hidden; }
+.sc-inner { padding: 0 5%; }
+.sc-top { position: relative; z-index: 1; width: 100%; padding-top: 37%; }
+.sc-books { position: absolute; left: 50%; bottom: -1px; width: 76%; height: auto; transform: translateX(-50%); filter: drop-shadow(7px 4px 6px rgba(48,34,20,.3)); user-select: none; -webkit-user-drag: none; }
+.sc-bshadow { position: absolute; left: 12%; right: 10%; bottom: -7px; height: 14px; background: radial-gradient(ellipse at center, rgba(40,28,18,.42), rgba(40,28,18,0) 70%); }
+.sc-table { position: relative; width: 100%; aspect-ratio: 1412 / 150; overflow: hidden; }
+.sc-table > img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 
-/* objects */
-.sc-it > * { position: absolute; }
-.sc-it .sc-img { inset: 0; width: 100%; height: 100%; display: block; }
-.sc-bm { inset: 0; }
-.sc-bm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 7%/2.4%; border: .35vw solid #fffdf4; border: clamp(2px, .35vw, 4px) solid #fffdf4; box-sizing: border-box; }
-.sc-bm .sc-hole { position: absolute; left: 50%; top: 2.2%; width: 14%; aspect-ratio: 1; margin-left: -7%; border: 2px solid #d4a017; border-radius: 50%; background: var(--pale); z-index: 1; box-sizing: border-box; }
-.sc-bm .sc-tassel { position: absolute; left: 22%; top: -2.5%; width: 78%; height: auto; z-index: 2; overflow: visible; }
-.sc-mag { background: #fdfbf4; border-radius: 1px 3px 3px 1px; box-shadow: 3px 0 0 #efe8d6, 5px 1px 0 #d6ccb4, 6px 2px 0 #efe8d6; overflow: visible; }
-.sc-mag img { position: absolute; left: 0; top: 4.3%; width: 100%; height: auto; aspect-ratio: 1; }
-.sc-mag::before { content: ""; inset: 0; position: absolute; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgba(40,30,20,.34) 0, rgba(40,30,20,.12) 2.2%, rgba(255,255,255,.35) 3.4%, rgba(40,30,20,.08) 5%, rgba(40,30,20,0) 10%), linear-gradient(115deg, rgba(255,255,255,.28) 0, rgba(255,255,255,0) 38%); }
-.sc-poster { background: #fffcf0; border: clamp(2px, .4vw, 5px) solid var(--ink); box-sizing: border-box; padding: 4.5%; }
-.sc-poster img { position: static; width: 100%; height: 100%; object-fit: cover; display: block; }
-.sc-canvas { background: repeating-linear-gradient(0deg, rgba(120,100,70,.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(120,100,70,.045) 0 1px, transparent 1px 3px), linear-gradient(135deg, #fffdf6, #f3ecd8); box-shadow: 4px 0 0 #e1d6bb, 6px 2px 0 #c9bb98, inset 0 0 0 1px rgba(100,80,50,.12), inset 3px 3px 10px rgba(100,80,50,.10); border-radius: 1px; }
-
-/* arrow + note */
-.sc-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 7; }
-.sc-arrow path { fill: none; stroke: #5b3a1f; stroke-linecap: round; stroke-linejoin: round; }
-.sc-note { position: absolute; left: 50%; top: 31%; width: 44%; transform: translateX(-50%); text-align: center; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease .25s; }
-.sc-stage.has-sel .sc-note { opacity: 1; }
-.sc-note b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(.8rem, 2.1vw, 1.3rem); line-height: 1.2; color: var(--ink); }
-.sc-note span { display: block; margin-top: 3px; font: italic 600 clamp(.72rem, 1.8vw, 1.05rem)/1.25 var(--f-body); color: #7a4a24; }
-@media (prefers-reduced-motion: reduce) { .sc-slot, .sc-it, .sc-note, .sc-contact { transition: none !important; } }
-
+/* scrolling announcement line */
+.mq { max-width: 760px; margin: 14px auto 0; background: #c8102e; color: #fbf4d6; border-radius: 12px; overflow: hidden; padding: 11px 0; }
+.mq-track { display: flex; width: max-content; animation: mqScroll 26s linear infinite; will-change: transform; }
+.mq:hover .mq-track { animation-play-state: paused; }
+.mq-group { display: flex; flex: none; align-items: center; }
+.mq-item { font: 600 1.05rem/1.3 var(--f-body); letter-spacing: .01em; white-space: nowrap; }
+.mq-dot { margin: 0 1.1em; font-size: .8rem; opacity: .85; }
+.mq-static { display: none; margin: 0; text-align: center; padding: 0 14px; font: 600 1rem/1.4 var(--f-body); }
+@keyframes mqScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 700px) { .mq { padding: 10px 0; border-radius: 10px; } .mq-item { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .mq-track { display: none; } .mq-static { display: block; } }
 /* works */
 /* works */
 .work-cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
@@ -1145,27 +1126,22 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
     <div class="wrap">
       <div class="sec-head">
         <div><div class="kicker">Shop</div><h2>Take a comic home</h2></div>
-        <p>These collections are still in the making. We’re exploring ideas and working towards bringing them to life. They’ll find their way to the Chitrana store when the time is right. Stay tuned!</p>
+        <p>Chitrana is growing beyond comics. I&rsquo;m preparing a series of illustrated books across different subjects, explained in simple language with pictures that make learning easy and enjoyable. The subjects will be announced when each book is ready. First up is a beautifully designed <strong>Chitrana Planner</strong> for 2028 and, if all goes well, a <strong>Chitrana Comic Magazine</strong> too. Everything will arrive when the time is right.</p>
       </div>
-      <p class="sc-hint" id="scHint">Tap any item on the table to take a closer look</p>
       <div class="sc-stage" id="scStage">
-        <div class="sc-top">
-          <div class="sc-slot" data-key="bm" style="--cx:7%;--w:5.2%"><i class="sc-contact"></i>
-            <button type="button" class="sc-it" style="--ar:360/1075;--rot:-1.5deg" aria-pressed="false" aria-label="Bookmarks, coming soon"><span class="sc-bm"><svg class="sc-tassel" viewBox="0 0 60 120" aria-hidden="true"><path d="M8 22 C10 -2 46 0 44 28 L44 62" fill="none" stroke="#8e231c" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="65" r="6" fill="#d4a017"/><path d="M38 70 L31 112 M41 71 L38 115 M44 71 L44 116 M47 71 L50 115 M50 70 L57 112" stroke="#8e231c" stroke-width="3" stroke-linecap="round"/></svg><i class="sc-hole"></i><img src="chitrana-bookmark.webp" width="360" height="1075" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="planner" style="--cx:22.5%;--w:15.2%"><i class="sc-contact"></i>
-            <button type="button" class="sc-it" style="--ar:1000/1214;--rot:1deg" aria-pressed="false" aria-label="Chitrana Planner, arriving in November 2027"><img class="sc-img" src="chitrana-planner.webp" width="1000" height="1214" alt="" loading="lazy"></button></div>
-          <div class="sc-slot" data-key="mag" style="--cx:42.5%;--w:19.2%"><i class="sc-contact"></i>
-            <button type="button" class="sc-it" style="--ar:.92;--rot:-1deg" aria-pressed="false" aria-label="Chitrana Comic Magazine, coming soon"><span class="sc-mag" style="inset:0"><img src="chitrana-magazine-art.webp" width="1100" height="1100" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="poster" style="--cx:63.5%;--w:19.4%"><i class="sc-contact"></i>
-            <button type="button" class="sc-it" style="--ar:.8;--rot:1.5deg" aria-pressed="false" aria-label="Posters, coming soon"><span class="sc-poster" style="inset:0"><img src="chitrana-poster.webp" width="520" height="650" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="canvas" style="--cx:85.3%;--w:20.6%"><i class="sc-contact"></i>
-            <button type="button" class="sc-it" style="--ar:.74;--rot:-1deg" aria-pressed="false" aria-label="Canvas Paintings, will notify"><span class="sc-canvas" style="inset:0"></span></button></div>
+        <div class="sc-frame">
+          <div class="sc-inner">
+            <div class="sc-top">
+              <i class="sc-bshadow" aria-hidden="true"></i>
+              <img class="sc-books" src="chitrana-books.webp" width="1475" height="632" alt="A row of watercolour books standing on a table" loading="lazy">
+            </div>
+            <div class="sc-table"><img src="chitrana-table.webp" width="1412" height="691" alt="" loading="lazy"></div>
+          </div>
         </div>
-        <div class="sc-table">
-          <img src="chitrana-table.webp" width="1412" height="691" alt="" loading="lazy">
-          <svg class="sc-arrow" id="scArrow" viewBox="0 0 1412 691" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="sc-note" id="scNote" aria-live="polite"><b></b><span></span></div>
-        </div>
+      </div>
+      <div class="mq" role="note" aria-label="Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!">
+        <div class="mq-track" aria-hidden="true"><span class="mq-group"><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span><span class="mq-group"><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span></div>
+        <p class="mq-static">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</p>
       </div>
     </div>
   </section>
@@ -2098,77 +2074,6 @@ document.querySelectorAll('nav.menu a, nav.menu button.drop, .cat-toggle, .bag-b
   shrink();
 })();
 document.getElementById('today').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-</script>
-<script>
-(function(){
-  var stage=document.getElementById('scStage'); if(!stage) return;
-  var info={
-    bm:{t:'Bookmarks',s:'Coming soon'},
-    planner:{t:'Chitrana Planner',s:'Arriving in November 2027'},
-    mag:{t:'Chitrana Comic Magazine',s:'Coming soon'},
-    poster:{t:'Posters',s:'Coming soon'},
-    canvas:{t:'Canvas Paintings',s:'Will notify'}
-  };
-  var slots=[].slice.call(stage.querySelectorAll('.sc-slot'));
-  var svg=document.getElementById('scArrow'), note=document.getElementById('scNote'), hint=document.getElementById('scHint');
-  var cur=null, VW=1412;
-  function hand(x0,y0,x1,y1,seed){
-    // wobbly hand-drawn curve from (x0,y0) up to the tip (x1,y1)
-    var cx1=x0, cy1=y0-(y0-y1)*.55, cx2=x1+(x0-x1)*.12, cy2=y1+(y0-y1)*.28, pts=[], n=34;
-    for(var i=0;i<=n;i++){
-      var t=i/n,u=1-t;
-      var x=u*u*u*x0+3*u*u*t*cx1+3*u*t*t*cx2+t*t*t*x1;
-      var y=u*u*u*y0+3*u*u*t*cy1+3*u*t*t*cy2+t*t*t*y1;
-      var w=Math.sin(t*9+seed)*2.2+Math.sin(t*23+seed*2)*.9;
-      pts.push([x+w,y+w*.6]);
-    }
-    return pts;
-  }
-  function draw(key,instant){
-    var slot=stage.querySelector('.sc-slot[data-key="'+key+'"]');
-    var cx=parseFloat(slot.style.getPropertyValue('--cx'))/100*VW;
-    var tipX=Math.max(150,Math.min(1240,cx)), tipY=84;
-    var sx=706+(tipX-706)*.42, sy=212;
-    var pts=hand(sx,sy,tipX,tipY,key.length*1.7);
-    var scale=svg.getBoundingClientRect().width/VW||1, sw=3/scale;
-    var d='M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L');
-    var a=pts[pts.length-5], b=pts[pts.length-1], ang=Math.atan2(b[1]-a[1],b[0]-a[0]), L=30/scale*1.0+8;
-    function barb(da,len){return 'M'+b[0].toFixed(1)+' '+b[1].toFixed(1)+' L'+(b[0]-Math.cos(ang+da)*len).toFixed(1)+' '+(b[1]-Math.sin(ang+da)*len).toFixed(1);}
-    var head=barb(.55,L)+' '+barb(-.5,L*.92);
-    svg.innerHTML='<path class="sc-p1" d="'+d+'" stroke-width="'+sw+'"/><path class="sc-p2" d="'+head+'" stroke-width="'+sw+'"/>';
-    var p1=svg.querySelector('.sc-p1'), p2=svg.querySelector('.sc-p2');
-    if(!instant && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var len=p1.getTotalLength();
-      p1.style.strokeDasharray=len; p1.style.strokeDashoffset=len; p1.style.transition='none';
-      p2.style.opacity=0; p2.style.transition='none';
-      p1.getBoundingClientRect();
-      p1.style.transition='stroke-dashoffset .6s ease .2s'; p1.style.strokeDashoffset=0;
-      p2.style.transition='opacity .2s ease .75s'; p2.style.opacity=1;
-    }
-  }
-  function select(key){
-    cur=key;
-    slots.forEach(function(s){var on=s.dataset.key===key; s.classList.toggle('on',on); s.querySelector('.sc-it').setAttribute('aria-pressed',on);});
-    stage.classList.add('has-sel');
-    note.querySelector('b').textContent=info[key].t; note.querySelector('span').textContent=info[key].s;
-    draw(key);
-    if(hint) hint.style.visibility='hidden';
-  }
-  function clear(){
-    cur=null; stage.classList.remove('has-sel'); svg.innerHTML='';
-    slots.forEach(function(s){s.classList.remove('on'); s.querySelector('.sc-it').setAttribute('aria-pressed','false');});
-    if(hint) hint.style.visibility='';
-  }
-  slots.forEach(function(s){
-    s.querySelector('.sc-it').addEventListener('click',function(e){
-      e.stopPropagation();
-      if(cur===s.dataset.key) clear(); else select(s.dataset.key);
-    });
-  });
-  stage.addEventListener('click',function(e){ if(cur && !e.target.closest('.sc-it')) clear(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && cur) clear(); });
-  var lw=stage.offsetWidth; window.addEventListener('resize',function(){ if(cur && stage.offsetWidth!==lw){ lw=stage.offsetWidth; draw(cur,true); } });
-})();
 </script>
 </body>
 </html>
