@@ -393,13 +393,11 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 
 /* ===== Shop: interactive table ===== */
 .sc-hint { margin: 0 0 4px; text-align: center; color: var(--ink-soft); font-size: .95rem; }
-.sc-stage { position: relative; max-width: 960px; margin: 8px auto 0; -webkit-tap-highlight-color: transparent; }
-.sc-frame { position: relative; border: 2px solid var(--ink); border-radius: 18px; background: rgba(255,253,240,.5); overflow: hidden; }
-.sc-inner { padding: 0 6%; }
-.sc-top { position: relative; width: 100%; padding-top: calc(37% + 92px); }
-.sc-table { position: relative; width: 100%; aspect-ratio: 1412 / 280; overflow: hidden; }
-.sc-table > img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.sc-slot { position: absolute; bottom: -2px; left: var(--cx); width: calc(var(--w) * var(--k, 1)); transform: translateX(-50%); transition: filter .45s ease, opacity .45s ease; }
+.sc-stage { position: relative; max-width: 1040px; margin: 0 auto; -webkit-tap-highlight-color: transparent; }
+.sc-top { position: relative; width: 100%; padding-top: 37%; }
+.sc-table { position: relative; width: 100%; }
+.sc-table > img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.sc-slot { position: absolute; bottom: -.35%; left: var(--cx); width: var(--w); transform: translateX(-50%); transition: filter .45s ease, opacity .45s ease; }
 .sc-slot .sc-contact { position: absolute; left: -4%; right: -4%; bottom: -1.2%; height: 6%; background: radial-gradient(ellipse at center, rgba(40,28,18,.42), rgba(40,28,18,0) 68%); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
 .sc-it { all: unset; box-sizing: border-box; display: block; position: relative; width: 100%; cursor: pointer; aspect-ratio: var(--ar); transform-origin: 50% 100%; transform: perspective(760px) rotateX(-4deg) rotate(var(--rot, 0deg)); transition: transform .55s cubic-bezier(.2,.9,.25,1.15), filter .5s ease; filter: drop-shadow(9px 5px 7px rgba(48,34,20,.32)); }
 .sc-it:focus-visible { outline: 3px solid var(--mustard-deep); outline-offset: 6px; border-radius: 6px; }
@@ -425,27 +423,14 @@ section.block { padding-block: 96px; border-bottom: 1px solid var(--line); }
 .sc-canvas { background: repeating-linear-gradient(0deg, rgba(120,100,70,.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(120,100,70,.045) 0 1px, transparent 1px 3px), linear-gradient(135deg, #fffdf6, #f3ecd8); box-shadow: 4px 0 0 #e1d6bb, 6px 2px 0 #c9bb98, inset 0 0 0 1px rgba(100,80,50,.12), inset 3px 3px 10px rgba(100,80,50,.10); border-radius: 1px; }
 
 /* arrow + note */
-.sc-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+.sc-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 7; }
 .sc-arrow path { fill: none; stroke: #5b3a1f; stroke-linecap: round; stroke-linejoin: round; }
-.sc-note { position: absolute; left: 50%; top: 12px; width: 84%; transform: translateX(-50%); text-align: center; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease .25s; }
+.sc-note { position: absolute; left: 50%; top: 31%; width: 44%; transform: translateX(-50%); text-align: center; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease .25s; }
 .sc-stage.has-sel .sc-note { opacity: 1; }
-.sc-note b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(.9rem, 2.6vw, 1.1rem); line-height: 1.2; color: var(--ink); }
-.sc-note span { display: block; margin-top: 3px; font: italic 600 clamp(.78rem, 2.2vw, .95rem)/1.25 var(--f-body); color: #7a4a24; }
-@media (min-width: 701px) { .sc-stage { --k: .56; } .sc-inner { padding: 0 4%; } .sc-slot { left: var(--cxd, var(--cx)); } .sc-top { padding-top: calc(22% + 78px); } .sc-table { aspect-ratio: 1412 / 150; } }
+.sc-note b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(.8rem, 2.1vw, 1.3rem); line-height: 1.2; color: var(--ink); }
+.sc-note span { display: block; margin-top: 3px; font: italic 600 clamp(.72rem, 1.8vw, 1.05rem)/1.25 var(--f-body); color: #7a4a24; }
 @media (prefers-reduced-motion: reduce) { .sc-slot, .sc-it, .sc-note, .sc-contact { transition: none !important; } }
 
-
-/* scrolling announcement line */
-.mq { max-width: 960px; margin: 14px auto 0; background: #c8102e; color: #fbf4d6; border-radius: 12px; overflow: hidden; padding: 11px 0; }
-.mq-track { display: flex; width: max-content; animation: mqScroll 26s linear infinite; will-change: transform; }
-.mq:hover .mq-track { animation-play-state: paused; }
-.mq-group { display: flex; flex: none; align-items: center; }
-.mq-item { font: 600 1.05rem/1.3 var(--f-body); letter-spacing: .01em; white-space: nowrap; }
-.mq-dot { margin: 0 1.1em; font-size: .8rem; opacity: .85; }
-.mq-static { display: none; margin: 0; text-align: center; padding: 0 14px; font: 600 1rem/1.4 var(--f-body); }
-@keyframes mqScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (max-width: 700px) { .mq { padding: 10px 0; border-radius: 10px; } .mq-item { font-size: 1rem; } }
-@media (prefers-reduced-motion: reduce) { .mq-track { display: none; } .mq-static { display: block; } }
 /* works */
 /* works */
 .work-cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
@@ -1164,29 +1149,23 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
       </div>
       <p class="sc-hint" id="scHint">Tap any item on the table to take a closer look</p>
       <div class="sc-stage" id="scStage">
-        <div class="sc-frame" id="scFrame">
-          <div class="sc-inner">
-<div class="sc-top">
-          <div class="sc-slot" data-key="bm" style="--cx:7%;--cxd:12%;--w:5.2%"><i class="sc-contact"></i>
+        <div class="sc-top">
+          <div class="sc-slot" data-key="bm" style="--cx:7%;--w:5.2%"><i class="sc-contact"></i>
             <button type="button" class="sc-it" style="--ar:360/1075;--rot:-1.5deg" aria-pressed="false" aria-label="Bookmarks, coming soon"><span class="sc-bm"><svg class="sc-tassel" viewBox="0 0 60 120" aria-hidden="true"><path d="M8 22 C10 -2 46 0 44 28 L44 62" fill="none" stroke="#8e231c" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="65" r="6" fill="#d4a017"/><path d="M38 70 L31 112 M41 71 L38 115 M44 71 L44 116 M47 71 L50 115 M50 70 L57 112" stroke="#8e231c" stroke-width="3" stroke-linecap="round"/></svg><i class="sc-hole"></i><img src="chitrana-bookmark.webp" width="360" height="1075" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="planner" style="--cx:22.5%;--cxd:28%;--w:15.2%"><i class="sc-contact"></i>
+          <div class="sc-slot" data-key="planner" style="--cx:22.5%;--w:15.2%"><i class="sc-contact"></i>
             <button type="button" class="sc-it" style="--ar:1000/1214;--rot:1deg" aria-pressed="false" aria-label="Chitrana Planner, arriving in November 2027"><img class="sc-img" src="chitrana-planner.webp" width="1000" height="1214" alt="" loading="lazy"></button></div>
-          <div class="sc-slot" data-key="mag" style="--cx:42.5%;--cxd:46%;--w:19.2%"><i class="sc-contact"></i>
+          <div class="sc-slot" data-key="mag" style="--cx:42.5%;--w:19.2%"><i class="sc-contact"></i>
             <button type="button" class="sc-it" style="--ar:.92;--rot:-1deg" aria-pressed="false" aria-label="Chitrana Comic Magazine, coming soon"><span class="sc-mag" style="inset:0"><img src="chitrana-magazine-art.webp" width="1100" height="1100" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="poster" style="--cx:63.5%;--cxd:64%;--w:19.4%"><i class="sc-contact"></i>
+          <div class="sc-slot" data-key="poster" style="--cx:63.5%;--w:19.4%"><i class="sc-contact"></i>
             <button type="button" class="sc-it" style="--ar:.8;--rot:1.5deg" aria-pressed="false" aria-label="Posters, coming soon"><span class="sc-poster" style="inset:0"><img src="chitrana-poster.webp" width="520" height="650" alt="" loading="lazy"></span></button></div>
-          <div class="sc-slot" data-key="canvas" style="--cx:85.3%;--cxd:82%;--w:20.6%"><i class="sc-contact"></i>
+          <div class="sc-slot" data-key="canvas" style="--cx:85.3%;--w:20.6%"><i class="sc-contact"></i>
             <button type="button" class="sc-it" style="--ar:.74;--rot:-1deg" aria-pressed="false" aria-label="Canvas Paintings, will notify"><span class="sc-canvas" style="inset:0"></span></button></div>
         </div>
-            <div class="sc-table"><img src="chitrana-table.webp" width="1412" height="691" alt="" loading="lazy"></div>
-          </div>
-          <svg class="sc-arrow" id="scArrow" aria-hidden="true"></svg>
+        <div class="sc-table">
+          <img src="chitrana-table.webp" width="1412" height="691" alt="" loading="lazy">
+          <svg class="sc-arrow" id="scArrow" viewBox="0 0 1412 691" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="sc-note" id="scNote" aria-live="polite"><b></b><span></span></div>
         </div>
-      </div>
-      <div class="mq" role="note" aria-label="Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!">
-        <div class="mq-track" aria-hidden="true"><span class="mq-group"><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span><span class="mq-group"><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span><span class="mq-item">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</span><span class="mq-dot" aria-hidden="true">&#10022;</span></span></div>
-        <p class="mq-static">Stay tuned for Chitrana 2028 Planner. Arriving in November 2027!</p>
       </div>
     </div>
   </section>
@@ -2146,16 +2125,14 @@ document.getElementById('today').textContent = new Date().toLocaleDateString('en
     return pts;
   }
   function draw(key,instant){
-    var frame=document.getElementById('scFrame');
-    var fr=frame.getBoundingClientRect(), ox=fr.left+frame.clientLeft, oy=fr.top+frame.clientTop, W=frame.clientWidth, Hh=frame.clientHeight;
-    var slot=stage.querySelector('.sc-slot[data-key="'+key+'"]'), sr=slot.getBoundingClientRect(), nr=note.getBoundingClientRect();
-    var itemCx=sr.left+sr.width/2-ox, itemTop=sr.bottom-oy-sr.height*1.37-6;
-    var sx=W/2+(itemCx-W/2)*.3, sy=nr.bottom-oy+5;
-    var tipX=itemCx, tipY=Math.max(itemTop,sy+26);
-    svg.setAttribute('viewBox','0 0 '+W+' '+Hh);
-    var pts=hand(sx,sy,tipX,tipY,key.length*1.7), sw=3;
+    var slot=stage.querySelector('.sc-slot[data-key="'+key+'"]');
+    var cx=parseFloat(slot.style.getPropertyValue('--cx'))/100*VW;
+    var tipX=Math.max(150,Math.min(1240,cx)), tipY=84;
+    var sx=706+(tipX-706)*.42, sy=212;
+    var pts=hand(sx,sy,tipX,tipY,key.length*1.7);
+    var scale=svg.getBoundingClientRect().width/VW||1, sw=3/scale;
     var d='M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L');
-    var a=pts[pts.length-5], b=pts[pts.length-1], ang=Math.atan2(b[1]-a[1],b[0]-a[0]), L=17;
+    var a=pts[pts.length-5], b=pts[pts.length-1], ang=Math.atan2(b[1]-a[1],b[0]-a[0]), L=30/scale*1.0+8;
     function barb(da,len){return 'M'+b[0].toFixed(1)+' '+b[1].toFixed(1)+' L'+(b[0]-Math.cos(ang+da)*len).toFixed(1)+' '+(b[1]-Math.sin(ang+da)*len).toFixed(1);}
     var head=barb(.55,L)+' '+barb(-.5,L*.92);
     svg.innerHTML='<path class="sc-p1" d="'+d+'" stroke-width="'+sw+'"/><path class="sc-p2" d="'+head+'" stroke-width="'+sw+'"/>';
