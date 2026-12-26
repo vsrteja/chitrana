@@ -1127,7 +1127,7 @@ header.top .mast-price { position: absolute; top: 12px; right: 36px; font: 400 .
     <div class="wrap">
       <div class="sec-head">
         <div><div class="kicker">Coming soon</div><h2>Chitrana Shelf</h2></div>
-        <p>Chitrana is growing beyond comics. I am aspiring to bring a series of Chitrana books on different subjects, explained with my hand-drawn illustrations, that make you enjoy learning new topics. The subjects will be announced when each book is ready. First up is a beautifully designed <strong>Chitrana Planner</strong> for 2028 and, if all goes well, a <strong>Chitrana Comic Magazine</strong> too. Everything will arrive when the time is right.</p>
+        <p>Chitrana is growing beyond comics. I am aspiring to bring a series of Chitrana books on different subjects, explained with my hand-drawn illustrations, that make you enjoy learning new topics. The subjects will be announced when each book is ready. First up is a beautifully designed <strong>Chitrana Planner</strong> for 2028 and, if all goes well, a <strong>Chitrana Comic Magazine</strong> and a <strong>Chitrana Colouring Book</strong> for adults too. Everything will arrive when the time is right.</p>
       </div>
       <div class="sc-stage" id="scStage">
         <div class="sc-frame">
@@ -1420,8 +1420,7 @@ function chitranaInit() {
     if (about) {
       /* the About picture is the fixed clip-and-photos image (about-teja.webp) */
       set('aboutText', (about.lead ? '<p>' + esc(about.lead) + '</p>' : '') +
-        (about.paragraphs || []).map(function (p) { return '<p>' + esc(p.text || p) + '</p>'; }).join('') +
-        '<div class="tags">' + (about.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>');
+        (about.paragraphs || []).map(function (p) { return '<p>' + esc(p.text || p) + '</p>'; }).join(''));
     }
     if (anat) set('anatomyIntro', String(anat.intro || '').split('\n').map(function (ln, i) { ln = ln.trim(); return i === 0 ? esc(ln) : (ln ? '<strong class="intro-steps">' + esc(ln) + '</strong>' : ''); }).join(''));
     if (anat) set('anatomyPics', (anat.images || []).filter(function (im) { return im && im.image; }).map(function (im, k) {
