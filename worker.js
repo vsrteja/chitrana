@@ -47,10 +47,10 @@ export default {
       const msg = 'authorization:github:' + status + ':' + JSON.stringify(content);
       return page(
         '<!doctype html><meta charset="utf-8"><body><p>Signing you in…</p><script>' +
-        '(function(){var m=' + JSON.stringify(msg) + ';' +
-        'function recv(e){window.opener.postMessage(m,e.origin);window.removeEventListener("message",recv,false);setTimeout(function(){window.close()},300)}' +
+        '(function(){var m=' + JSON.stringify(msg).replace(/</g, '\\u003c') + ',o=' + JSON.stringify(url.origin) + ';' +
+        'function recv(e){if(e.origin!==o||e.source!==window.opener)return;window.opener.postMessage(m,o);window.removeEventListener("message",recv,false);setTimeout(function(){window.close()},300)}' +
         'window.addEventListener("message",recv,false);' +
-        'window.opener.postMessage("authorizing:github","*");})();' +
+        'window.opener.postMessage("authorizing:github",o);})();' +
         '</script></body>'
       );
     }

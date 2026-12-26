@@ -572,7 +572,7 @@ function deserializePuzzle(d){
   const entries=(d.entries||[]).map(e=>{
     const dr=e.dir==='D'?1:0,dc=e.dir==='A'?1:0;
     for(let i=0;i<e.a.length;i++) cells[e.r+dr*i][e.c+dc*i]=e.a[i];
-    return {dir:e.dir,r:e.r,c:e.c,len:e.len,n:e.n,a:e.a,w:e.w};
+    return {dir:e.dir==='D'?'D':'A',r:Number(e.r),c:Number(e.c),len:Number(e.len)||0,n:Number(e.n)||0,a:e.a,w:e.w};
   });
   return {rows:d.rows,cols:d.cols,cells,entries,numAt};
 }
