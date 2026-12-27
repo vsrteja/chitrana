@@ -102,6 +102,22 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 16px 40px}
 .clock-card .psub{display:block;font-size:.76rem;color:var(--muted);font-family:var(--lat)}
 .clock-card.active .psub{color:var(--snuff)}
 .clock-card .ptime{font-family:var(--lat);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.chat{box-sizing:border-box;width:100%;min-width:0;align-self:stretch;margin-top:14px;background:var(--white);border:2px solid var(--snuff);padding:10px 12px;box-shadow:0 6px 0 rgba(43,34,25,.14)}
+.chat[hidden],.ctoast[hidden]{display:none}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chead button{font:inherit;font-size:.85rem;background:var(--paper);border:1px solid var(--snuff);border-radius:99px;padding:2px 12px;cursor:pointer}
+.chat.muted li.theirs{display:none}
+.chat h3{margin:0 0 6px;font-family:var(--te-head);font-size:1.05rem}
+.chat h3 small{font-family:var(--lat);font-size:.7rem;opacity:.6}
+.chat ul{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.chat li{align-self:flex-start;max-width:85%;background:var(--paper);border:1px solid var(--snuff);border-radius:12px;padding:4px 10px;overflow-wrap:anywhere}
+.chat li.mine{align-self:flex-end;background:var(--paper-deep)}
+.chat li b{display:block;font-size:.7rem;opacity:.65}
+.chat .cnote{margin:4px 0;font-size:.85rem;opacity:.7}
+.cquick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cquick button{font:inherit;background:var(--paper);border:1px solid var(--snuff);border-radius:99px;padding:2px 12px;cursor:pointer}
+.chat input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--snuff);background:var(--white);color:var(--snuff)}
+.ctoast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;max-width:90vw;background:var(--snuff);color:var(--paper);font:inherit;border:0;border-radius:99px;padding:10px 18px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
 .turn-banner{background:var(--snuff);color:var(--paper);padding:8px 14px;margin:0 0 12px;font-weight:600;text-align:center}
 .turn-banner.yours{background:var(--ok);color:#fff}
 
@@ -266,6 +282,7 @@ footer a{color:var(--snuff)}
 
   <!-- GAME -->
   <section id="game" hidden>
+    <button type="button" class="ctoast" id="chatToast" hidden></button>
     <!-- Multiplayer Chess Clocks -->
     <div class="clocks" id="clocks" hidden>
       <div class="clock-card" id="clock1">
@@ -305,6 +322,17 @@ footer a{color:var(--snuff)}
           </div>
           <div class="kb" id="kb" hidden></div>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        </div>
+        <div class="chat" id="chat" hidden>
+          <div class="chead"><h3>మాటలు <small>CHAT</small></h3><button type="button" id="chatMute" aria-pressed="false">🔕 మ్యూట్</button></div>
+          <p class="cnote" id="chatEmpty">స్నేహితుడికి ఒక సందేశం పంపండి.</p>
+          <ul id="chatList" aria-live="polite"></ul>
+          <div class="cquick" id="chatQuick"><button type="button">👍</button><button type="button">😄</button><button type="button">🎉</button><button type="button">భలే!</button><button type="button">తొందరగా 😜</button></div>
+          <form id="chatForm" class="arow">
+            <input id="chatInput" type="text" maxlength="200" autocomplete="off" placeholder="సందేశం రాయండి…" aria-label="సందేశం">
+            <button type="submit" class="btn">పంపు</button>
+          </form>
+          <p class="cnote" id="chatNote" role="status"></p>
         </div>
       </div>
       <div class="clues">
@@ -396,6 +424,183 @@ const BANK_RAW=[
 </script>
 
 <!-- ============ PUZZLE ENGINE (non-blocking) ============ -->
+<script type="text/plain" id="maker">
+/* Makes a fresh book-style grid by repeatedly rubbing out a small window of a finished grid and filling it again. */
+function pvMaker(words){            // words: [{t, a:[akshara,...]}]
+  const root={k:new Map(),w:null};
+  for(const x of words){let n=root;for(const a of x.a){let m=n.k.get(a);if(!m){m={k:new Map(),w:null};n.k.set(a,m);}n=m;}n.w=x.t;}
+  const alphabet=new Set();for(const x of words) for(const a of x.a) alphabet.add(a);
+  const BLOCK=null,OPEN=undefined,ANY='*';
+
+  function runs(G,W,H){
+    const out=[];
+    for(let d=0;d<2;d++){
+      const L=d?H:W,N=d?W:H;
+      for(let i=0;i<N;i++){
+        let run=[];
+        for(let j=0;j<=L;j++){
+          const r=d?j:i,c=d?i:j;
+          if(j<L&&G[r*W+c]!==BLOCK) run.push(r*W+c);
+          else{ if(run.length>=2) out.push({r:(run[0]/W)|0,c:run[0]%W,d:d?'D':'A',cells:run}); run=[]; }
+        }
+      }
+    }
+    return out;
+  }
+  const textOf=(G,run)=>run.cells.map(p=>G[p]).join('');
+  const darkPerLine=(W)=>W<=9?3:4;
+  const extraLines=(W)=>W<=9?1:2;
+
+  function valid(G,W,H){
+    const seen=new Set(),covered=new Set();
+    for(const run of runs(G,W,H)){
+      let n=root;for(const p of run.cells){n=n&&n.k.get(G[p]);covered.add(p);}
+      if(!n||!n.w||seen.has(n.w)) return false;
+      seen.add(n.w);
+    }
+    for(let p=0;p<W*H;p++) if(G[p]!==BLOCK&&!covered.has(p)) return false;
+    let over=0;
+    for(let r=0;r<H;r++){
+      let k=0;for(let c=0;c<W;c++) if(G[r*W+c]===BLOCK) k++;
+      if(k>darkPerLine(W)+1) return false;
+      if(k>darkPerLine(W)) over++;
+    }
+    return over<=extraLines(W);
+  }
+
+  /* index: length -> position -> akshara -> words */
+  const byLen=[];
+  for(const x of words){const L=x.a.length,e=byLen[L]||(byLen[L]={all:[],at:Array.from({length:L},()=>new Map())});e.all.push(x.a);x.a.forEach((a,i)=>{let l=e.at[i].get(a);if(!l)e.at[i].set(a,l=[]);l.push(x.a);});}
+  /* seg: letters and open (undefined) cells between two dark boxes or edges.
+     Which values can cell i still take so that the whole stretch can become real words? */
+  const memo=new Map(),NONE=new Set();
+  function domain(seg,i){
+    let key=i+':';for(let k=0;k<seg.length;k++) key+=(seg[k]===OPEN?'?':seg[k])+',';
+    let res=memo.get(key);if(res!==undefined) return res;
+    res=new Set();
+    // the stretch may stay whole (L = its length) or be cut by a new dark box at an open cell L
+    for(let L=0;L<=seg.length;L++){
+      if(L<seg.length&&seg[L]!==OPEN) continue;
+      let list=null,fits=L<2;
+      if(L>=2){
+        const e=byLen[L];if(!e) continue;
+        list=e.all;
+        for(let k=0;k<L;k++) if(seg[k]!==OPEN){const l=e.at[k].get(seg[k]);if(!l){list=NONE;break;}if(l.length<list.length) list=l;}
+        const ok=[];
+        for(const a of list){let g=true;for(let k=0;k<L;k++) if(seg[k]!==OPEN&&seg[k]!==a[k]){g=false;break;}if(g) ok.push(a);}
+        list=ok;fits=ok.length>0;
+      }
+      if(!fits) continue;
+      if(i===L){res.add(BLOCK);}
+      else if(i<L){
+        if(L>=2) for(const a of list) res.add(a[i]);
+        else res.add(ANY);                          // a single letter on its own in this direction
+      }else{for(const v of domain(seg.slice(L+1),i-L-1)) res.add(v);}
+    }
+    if(memo.size>60000) memo.clear();
+    memo.set(key,res);return res;
+  }
+  function lineDomain(G,W,H,r,c,dr,dc){
+    let y=r,x=c,i=0;
+    while(y-dr>=0&&x-dc>=0&&G[(y-dr)*W+x-dc]!==BLOCK){y-=dr;x-=dc;i++;}
+    const seg=[];while(y<H&&x<W&&G[y*W+x]!==BLOCK){seg.push(G[y*W+x]);y+=dr;x+=dc;}
+    return domain(seg,i);
+  }
+  /* does the line through a filled or dark cell still work? */
+  function lineOk(G,W,H,r,c,dr,dc){
+    const test=(y,x)=>{
+      if(y<0||x<0||y>=H||x>=W||G[y*W+x]===BLOCK) return true;
+      const d=lineDomain(G,W,H,y,x,dr,dc),v=G[y*W+x];
+      return v===OPEN?d.size>0:(d.has(v)||d.has(ANY));
+    };
+    if(G[r*W+c]!==BLOCK) return test(r,c);
+    return test(r-dr,c-dc)&&test(r+dr,c+dc);
+  }
+
+  function refill(G,W,H,y0,x0,h,w,rng,used){
+    const old=[],cells=[];
+    for(let r=y0;r<y0+h;r++)for(let c=x0;c<x0+w;c++){cells.push(r*W+c);old.push(G[r*W+c]);G[r*W+c]=OPEN;}
+    let steps=0;
+    const letters=[...alphabet];
+    function options(r,c){
+      const a=lineDomain(G,W,H,r,c,0,1),d=lineDomain(G,W,H,r,c,1,0),list=[];
+      let [s,t]=a.size<=d.size?[a,d]:[d,a];
+      const src=s.has(ANY)?(t.has(ANY)?letters:t):s;
+      for(const v of src) if(v!==BLOCK&&v!==ANY&&(a.has(v)||a.has(ANY))&&(d.has(v)||d.has(ANY))) list.push(v);
+      let block=a.has(BLOCK)&&d.has(BLOCK);
+      if(block){
+        let dark=0;for(let x=0;x<W;x++) if(G[r*W+x]===BLOCK) dark++;
+        block=!((c>0&&G[r*W+c-1]===BLOCK)||(c<W-1&&G[r*W+c+1]===BLOCK)||(r>0&&G[(r-1)*W+c]===BLOCK)||(r<H-1&&G[(r+1)*W+c]===BLOCK))&&dark<=darkPerLine(W);
+      }
+      return {list,block};
+    }
+    function order(o){
+      // random order, leaning to letters that begin many words
+      const out=o.list.map(v=>{const n=root.k.get(v);return [Math.pow(rng(),1/(1+Math.log(1+(n?n.k.size:0)))),v];});
+      out.sort((p,q)=>q[0]-p[0]);
+      const res=out.slice(0,60).map(p=>p[1]);
+      if(o.block) res.splice((rng()*(Math.min(res.length,6)+1))|0,0,BLOCK);
+      return res;
+    }
+    function fill(left){
+      if(!left.length) return valid(G,W,H);
+      // fill the most constrained cell first
+      let best=-1,opt=null,size=1e9;
+      for(let i=0;i<left.length;i++){
+        const p=left[i],o=options((p/W)|0,p%W),n=o.list.length+(o.block?1:0);
+        if(n<size){best=i;opt=o;size=n;if(n<=1) break;}
+      }
+      if(!size) return false;
+      const p=left[best],r=(p/W)|0,c=p%W,rest=left.filter((_,i)=>i!==best);
+      for(const v of order(opt)){
+        if(++steps>300) break;
+        G[p]=v;
+        if(lineOk(G,W,H,r,c,0,1)&&lineOk(G,W,H,r,c,1,0)&&fill(rest)) return true;
+        G[p]=OPEN;
+      }
+      G[p]=OPEN;
+      return false;
+    }
+    if(fill(cells.slice())) return true;
+    cells.forEach((p,i)=>{G[p]=old[i];});
+    return false;
+  }
+
+  /* base: {rows, cols, w:[[r,c,'A'|'D',word]]}; returns the same shape */
+  function make(base,split,rng,opt){
+    const W=base.cols,H=base.rows,G=Array(W*H).fill(BLOCK),before=new Set(base.w.map(x=>x[3]));
+    for(const [r,c,d,t] of base.w) split(t).forEach((a,i)=>{G[(r+(d==='D'?i:0))*W+c+(d==='A'?i:0)]=a;});
+    const used=new Set([...(opt.used||[]),...before]);
+    const t0=Date.now();let tries=0,done=0,kept=1;
+    const shapes=[[3,3],[3,3],[4,4],[4,4],[3,5],[5,3],[5,5]];
+    while(Date.now()-t0<opt.ms){
+      const [h,w]=shapes[(rng()*shapes.length)|0];
+      // aim at the part that still has the most old words
+      let y=((rng()*(H+2))|0)-1,x=((rng()*(W+2))|0)-1;
+      y=Math.max(0,Math.min(H-h,y));x=Math.max(0,Math.min(W-w,x));
+      tries++;
+      if(refill(G,W,H,y,x,h,w,rng,used)) done++;
+      if(done%4===3||tries%40===0){
+        const now=runs(G,W,H).map(q=>textOf(G,q));
+        kept=now.filter(t=>before.has(t)).length/now.length;
+        if(kept<=(opt.keep||0.15)) break;
+      }
+    }
+    const entries=runs(G,W,H).map(q=>[q.r,q.c,q.d,textOf(G,q)]);
+    return {grid:{rows:H,cols:W,w:entries},ok:valid(G,W,H),kept:entries.filter(x=>before.has(x[3])).length/entries.length,tries,done,ms:Date.now()-t0};
+  }
+  return {make};
+}
+
+let M=null;const T=new Map();
+onmessage=e=>{
+  const d=e.data;
+  if(d.words){d.words.forEach(w=>T.set(w.t,w.a));M=pvMaker(d.words);return;}
+  let s=d.seed>>>0;const rng=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
+  const r=M.make(d.base,t=>T.get(t),rng,{ms:45000,keep:0.12,used:d.used});
+  postMessage({size:d.size,grid:r.grid,ok:r.ok&&r.kept<0.6});
+};
+</script>
 <script id="engine">
 const TE_CONS='\u0C15-\u0C39\u0C58-\u0C5A';
 const AK_RE=new RegExp(
@@ -643,6 +848,158 @@ async function loadExtra(){
   }catch(e){return [];}
 }
 
+/* ---------- fresh book-style puzzles (few dark boxes, simple words) ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let gridsPromise=null,makerWorker=null,makerBusy=false,wantSize=null;
+function loadGrids(){
+  if(!gridsPromise){
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+    gridsPromise=fetch('padavinodam-grids.json',{signal:ctl.signal})
+      .then(r=>r.ok?r.json():null)
+      .catch(()=>null)
+      .then(j=>{
+        clearTimeout(to);
+        if(!j||!j.words){gridsPromise=null;return null;}
+        j.map=new Map(j.words.map(x=>[x[0],{t:x[0],a:split(x[0]),c:x[1],e:x[2]}]));
+        return j;
+      });
+  }
+  return gridsPromise;
+}
+const usable=(all,g)=>g&&g.w&&g.w.every(x=>all.map.has(x[3]));
+const seenWords=()=>lsGet('pvSeen')||[];
+
+/* builds the next puzzle in the background while this one is being solved */
+function makeAhead(all,size,base){
+  if(lsGet('pvReady-'+size)) return;
+  if(makerBusy){wantSize=[size,base];return;}
+  try{
+    if(!makerWorker){
+      const code=document.getElementById('maker').textContent;
+      makerWorker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+      makerWorker.postMessage({words:[...all.map.values()].map(w=>({t:w.t,a:w.a}))});
+    }
+    makerBusy=true;
+    makerWorker.onmessage=e=>{
+      makerBusy=false;
+      if(e.data.ok) lsSet('pvReady-'+e.data.size,e.data.grid);
+      if(wantSize){const [s,b]=wantSize;wantSize=null;makeAhead(all,s,b);}
+    };
+    makerWorker.onerror=()=>{makerBusy=false;};
+    makerWorker.postMessage({size,base,used:seenWords(),seed:(Math.random()*1e9)|0});
+  }catch(e){makerBusy=false;}
+}
+
+function toPuzzle(all,g){
+  const entries=g.w.map(x=>{const w=all.map.get(x[3]);return {r:x[0],c:x[1],dir:x[2],a:w.a,len:w.a.length,w};});
+  const cells=Array.from({length:g.rows},()=>Array(g.cols).fill(null));
+  entries.forEach(e=>e.a.forEach((a,i)=>{cells[e.r+(e.dir==='D'?i:0)][e.c+(e.dir==='A'?i:0)]=a;}));
+  const numAt=new Map();let n=0;
+  for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++){
+    if(entries.some(e=>e.r===r&&e.c===c)){n++;numAt.set(r*100+c,n);}
+  }
+  entries.forEach(e=>{e.n=numAt.get(e.r*100+e.c);});
+  entries.sort((x,y)=>x.n-y.n||(x.dir==='A'?-1:1));
+  return {rows:g.rows,cols:g.cols,cells,entries,numAt};
+}
+
+async function makePuzzle(seed,size){
+  const all=await loadGrids();
+  const stock=all&&(all[size]||all.m);
+  if(stock&&stock.length){
+    const key=seed+'-'+size;
+    let cur=lsGet('pvCur');                       // reloading the page keeps the same puzzle
+    let g=cur&&cur.key===key&&usable(all,cur.grid)?cur.grid:null;
+    if(!g){
+      const ready=lsGet('pvReady-'+size);
+      if(usable(all,ready)){g=ready;try{localStorage.removeItem('pvReady-'+size);}catch(e){}}
+      else{
+        const played=lsGet('pvStock-'+size)||[];
+        let left=stock.map((_,i)=>i).filter(i=>!played.includes(i));
+        if(!left.length){left=stock.map((_,i)=>i);played.length=0;}
+        const i=left[(Math.random()*left.length)|0];
+        g=stock[i];played.push(i);lsSet('pvStock-'+size,played);
+      }
+      lsSet('pvCur',{key,grid:g});
+      lsSet('pvSeen',seenWords().concat(g.w.map(x=>x[3])).slice(-400));
+    }
+    makeAhead(all,size,stock[(Math.random()*stock.length)|0]);      // a different layout each time
+    return toPuzzle(all,g);
+  }
+  /* only if the grids file cannot be loaded: build one the old way */
+  return generateAsync(bank,SIZES[size]||SIZES.m,mulberry32(seed));
+}
+
+/* ---------- two-player chat ---------- */
+let chatRef=null,chatRoom=null,toastTimer=null,chatMuted=false;
+/* rude words are shown as *** (a word filter cannot catch every spelling) */
+const RUDE_TE=['లంజ','దెంగ','దెంగు','దెంగి','దెంగే','దొంగనాకొడక','నాకొడక','నాకొడుకు','లవడ','లవడా','మొడ్డ','గుద్దలో','పూకు','పూకా','సుల్లి','పిర్రలు','ఎర్రిపూ','బోగం','బోగముది','ముండ','ముండా','రండీ','బాడకోవ్','కొజ్జా'];
+const RUDE_EN=['fuck','fuk','fck','shit','bitch','bastard','asshole','dick','pussy','cunt','slut','whore','porn','sex','sexy','nude','nudes','boobs','penis','vagina','rape',
+  'lanja','lanjaa','dengu','dengey','denguta','modda','puku','pooku','sulli','gudda','lavda','lavada','lauda','bsdk','chutiya','madarchod','bhenchod','randi','kojja'];
+function cleanText(text){
+  const plain=w=>w.toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/!(?=[a-z])/g,'i').replace(/[^a-z\u0C00-\u0C7F0-9@$]/g,'').replace(/@/g,'a').replace(/\$/g,'s');
+  const rude=w=>{
+    const p=plain(w);if(!p) return false;
+    if(/^[a-z0-9]+$/.test(p)){
+      const once=p.replace(/(.)\1{2,}/g,'$1');
+      return RUDE_EN.some(r=>[p,once].some(q=>q===r||q===r+'s'||q===r+'ing'||q===r+'er'||q===r+'ed'||(r==='fuck'&&q.includes(r))));
+    }
+    return RUDE_TE.some(r=>p===r||p.startsWith(r));
+  };
+  // also catch letters typed with spaces or dots in between
+  const joined=text.replace(/(?:(?<![^\s])[A-Za-z][\s.\-_*]+){2,}[A-Za-z](?![^\s])/g,m=>rude(m)?'***':m);
+  return joined.split(/(\s+)/).map(w=>rude(w)?'***':w).join('');
+}
+function setMuted(on){
+  chatMuted=on;
+  $('#chat').classList.toggle('muted',on);
+  const b=$('#chatMute');b.textContent=on?'🔔 వినిపించు':'🔕 మ్యూట్';b.setAttribute('aria-pressed',on);
+  $('#chatNote').textContent=on?'స్నేహితుడి సందేశాలు దాచబడ్డాయి.':'';
+  if(on) $('#chatToast').hidden=true;
+}
+function startChat(ref){
+  if(chatRoom===mpRoom) return;
+  stopChat();
+  chatRoom=mpRoom;chatRef=ref.child('chat');
+  $('#chat').hidden=false;
+  chatRef.limitToLast(50).on('child_added',snap=>{
+    const m=snap.val();
+    if(!m||typeof m.text!=='string') return;
+    const mine=m.from===mpRole;
+    const said=cleanText(m.text.slice(0,200));
+    const li=document.createElement('li');
+    li.className=mine?'mine':'theirs';
+    const who=document.createElement('b');who.textContent=mine?'మీరు':'స్నేహితుడు';
+    li.append(who,document.createTextNode(said));
+    const list=$('#chatList');list.append(li);list.scrollTop=list.scrollHeight;
+    $('#chatEmpty').hidden=true;
+    const box=$('#chat').getBoundingClientRect();
+    if(!mine&&!chatMuted&&(box.top>innerHeight-60||box.bottom<60||$('#game').hidden)){
+      const t=$('#chatToast');t.textContent='💬 '+said.slice(0,80);t.hidden=false;
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},5000);
+    }
+  },()=>{$('#chatNote').textContent='చాట్ అందుబాటులో లేదు.';});
+}
+function stopChat(){
+  if(chatRef) chatRef.off();
+  chatRef=null;chatRoom=null;
+  $('#chat').hidden=true;$('#chatToast').hidden=true;
+  setMuted(false);
+  $('#chatList').textContent='';$('#chatEmpty').hidden=false;$('#chatNote').textContent='';
+}
+async function sendChat(text){
+  text=cleanText(text.trim().slice(0,200));
+  if(!text||!chatRef) return;
+  $('#chatInput').value='';$('#chatNote').textContent='';
+  try{await chatRef.push({from:mpRole,text,at:Date.now()});}
+  catch(e){$('#chatInput').value=text;$('#chatNote').textContent='సందేశం వెళ్లలేదు. మళ్ళీ ప్రయత్నించండి.';}
+}
+$('#chatMute').addEventListener('click',()=>setMuted(!chatMuted));
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#chatInput').value);});
+document.querySelectorAll('#chatQuick button').forEach(b=>b.addEventListener('click',()=>sendChat(b.textContent)));
+$('#chatToast').addEventListener('click',()=>{$('#chatToast').hidden=true;$('#chat').scrollIntoView({behavior:'smooth',block:'center'});});
+
 /* ---------- screens ---------- */
 function show(which){
   for(const id of ['home','lobby','game']) $('#'+id).hidden=(id!==which);
@@ -658,6 +1015,7 @@ document.addEventListener('click',e=>{
 });
 
 function leaveMP(goHome){
+  stopChat();
   if(mpRef){mpRef.off();mpRef=null;}
   mpRoom=null;mpRole=0;mpData=null;
   clearInterval(timer);
@@ -676,8 +1034,7 @@ async function createFriendRoom(){
   if(pf){pf.disabled=true;pf.innerHTML='పజిల్ తయారవుతోంది…<small>CREATING PUZZLE</small>';}
   const size=selectedSize();
   const seed=newSeed();
-  const opt=SIZES[size]||SIZES.m;
-  const generated=await generateAsync(bank,opt,mulberry32(seed));
+  const generated=await makePuzzle(seed,size);
   if(pf){pf.disabled=false;pf.innerHTML='స్నేహితుడితో ఆడండి<small>PLAY WITH FRIEND</small>';}
   if(!generated){alert('పజిల్ తయారు చేయడానికి సరిపడా పదాలు లేవు.');return;}
 
@@ -758,6 +1115,7 @@ async function joinFriendRoom(roomId){
 }
 
 function listenRoom(ref){
+  startChat(ref);
   ref.on('value',async snap=>{
     const d=snap.val();
     if(!d) return;
@@ -853,8 +1211,7 @@ function tickMP(){
 
 /* ---------- start a puzzle ---------- */
 async function buildPuzzleState(seed,size,isMP){
-  const opt=SIZES[size]||SIZES.m;
-  const res=await generateAsync(bank,opt,mulberry32(seed));
+  const res=await makePuzzle(seed,size);
   if(!res){alert('పజిల్ తయారు చేయడానికి సరిపడా పదాలు లేవు.');return;}
   P=res;
   S={seed,size,solved:new Set(),revealed:new Set(),typed:P.entries.map(()=>[]),active:0,hints:0,start:Date.now(),done:false};
@@ -1207,6 +1564,7 @@ $('#play').addEventListener('click',()=>startSolo(newSeed(),selectedSize()));
 $('#playFriend').addEventListener('click',createFriendRoom);
 
 (async function(){
+  loadGrids();
   const extra=await loadExtra();
   bank=await prepAsync(extra.length?BANK_RAW.concat(extra):BANK_RAW);
   const p=$('#play'),pf=$('#playFriend');
