@@ -175,6 +175,8 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 16px 40px}
 .clues li .a{display:block;color:var(--ok);font-weight:700;padding-left:1.9em}
 
 .win{margin-top:30px;background:var(--white);border:2px solid var(--snuff);padding:20px 22px;box-shadow:7px 7px 0 var(--snuff)}
+#cardImg{display:block;width:min(100%,360px);height:auto;margin:0 auto 10px;border:1px solid var(--snuff)}
+#cardImg[hidden]{display:none}
 .win h2{font-family:var(--te-head);font-size:1.8rem;margin:0 0 4px}
 .win .stats{color:var(--muted);margin:0 0 14px}
 .learn{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:30px}
@@ -347,11 +349,14 @@ footer a{color:var(--snuff)}
     <div class="win" id="win" hidden>
       <h2 id="winTitle">శభాష్! పజిల్ పూర్తయింది</h2>
       <p class="stats" id="winStats"></p>
+      <img id="cardImg" alt="మీరు పూర్తి చేసిన పదవినోదం" hidden>
+      <p class="stats" id="shareNote" role="status"></p>
       <h3 style="font-family:var(--te-head);margin:0 0 6px">ఈ ఆటలోని పదాలు, వాటి అర్థాలు</h3>
       <ul class="learn" id="learn"></ul>
       <div class="row">
         <button type="button" class="btn primary" id="again2" style="font-size:1.05rem;padding:10px 22px">మరో పజిల్ ఆడండి</button>
         <button type="button" class="btn" id="share">పంచుకోండి</button>
+        <button type="button" class="btn" id="saveCard">ఫోటో సేవ్</button>
       </div>
     </div>
   </section>
@@ -1655,12 +1660,20 @@ function renderLearn(){
     ul.appendChild(li);
   });
 }
+function cardLines(){
+  if(mpRoom){
+    const t1=mpData.p1Ms||0,t2=mpData.p2Ms||0;
+    return ['ఆటగాడు 1: '+fmtTime(t1)+' ('+(mpData.p1Count||0)+' పదాలు)','ఆటగాడు 2: '+fmtTime(t2)+' ('+(mpData.p2Count||0)+' పదాలు)'];
+  }
+  return ['సమయం '+fmtTime(Date.now()-S.start)+' · మీరు రాసినవి '+(S.solved.size-S.revealed.size)+'/'+P.entries.length,'సూచనలు '+S.hints+' · చూపించినవి '+S.revealed.size];
+}
 function finishSolo(){
   S.done=true;clearInterval(timer);refresh();markClues();
   const mine=S.solved.size-S.revealed.size;
   $('#winTitle').textContent=S.revealed.size?'పజిల్ పూర్తయింది':'శభాష్! పజిల్ పూర్తయింది';
   $('#winStats').textContent='సమయం '+fmtTime(Date.now()-S.start)+' · మీరు రాసినవి '+mine+'/'+P.entries.length+' · సూచనలు '+S.hints+' · చూపించినవి '+S.revealed.size;
   renderLearn();$('#win').hidden=false;
+  makeCard($('#winTitle').textContent,cardLines());
   $('#win').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function finishMP(){
@@ -1671,11 +1684,85 @@ function finishMP(){
   $('#winTitle').textContent=title;
   $('#winStats').textContent='ఆటగాడు 1 సమయం: '+fmtTime(t1)+' ('+(mpData.p1Count||0)+' పదాలు) · ఆటగాడు 2 సమయం: '+fmtTime(t2)+' ('+(mpData.p2Count||0)+' పదాలు)';
   renderLearn();$('#win').hidden=false;
+  makeCard($('#winTitle').textContent,cardLines());
   $('#win').scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* ---------- picture of the finished puzzle, for sharing ---------- */
+let cardBlob=null,cardJob=0,cardUrl=null;
+const shareText=()=>'నేను చిత్రణ పదవినోదం ఆడాను! మీరూ ఆడండి: '+location.origin+location.pathname;
+async function makeCard(title,lines){
+  const job=++cardJob;cardBlob=null;$('#cardImg').hidden=true;$('#shareNote').textContent='';
+  const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim();
+  const HEAD=col('--te-head'),TE=col('--te'),LAT=col('--lat');
+  const letters=P.cells.flat().filter(Boolean).join('');
+  try{await Promise.race([Promise.all([
+      document.fonts.load('800 60px '+HEAD,'పదవినోదం'+title),
+      document.fonts.load('600 40px '+TE,letters+lines.join('')),
+      document.fonts.load('600 30px '+LAT,'chitrana.in 0123456789')]),
+    new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  if(job!==cardJob) return;
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle=col('--paper');x.fillRect(0,0,W,H);
+  x.strokeStyle=col('--snuff');x.lineWidth=6;x.strokeRect(24,24,W-48,H-48);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=col('--snuff');
+  x.font='800 84px '+HEAD;x.fillText('పదవినోదం',W/2,112);
+  x.font='600 30px '+LAT;x.fillStyle=col('--muted');x.fillText('PADAVINODAM · చిత్రణ',W/2,182);
+  x.fillStyle=col('--snuff');x.font='800 46px '+HEAD;x.fillText(title,W/2,250,W-120);
+  const gap=2,size=Math.floor(Math.min(940/P.cols,880/P.rows)),gw=size*P.cols,gh=size*P.rows;
+  const left=Math.round((W-gw)/2),top=300+Math.round((880-gh)/2);
+  x.fillStyle=col('--snuff');x.fillRect(left-4,top-4,gw+8,gh+8);
+  for(let r=0;r<P.rows;r++)for(let k=0;k<P.cols;k++){
+    const a=P.cells[r][k],px=left+k*size,py=top+r*size,s=size-gap;
+    x.fillStyle=col(a?'--cell':'--paper-deep');x.fillRect(px+1,py+1,s,s);
+    if(!a){
+      x.fillStyle='rgba(43,34,25,.22)';
+      for(let dy=1;dy<4;dy++)for(let dx=1;dx<4;dx++){x.beginPath();x.arc(px+dx*size/4,py+dy*size/4,2.4,0,7);x.fill();}
+      continue;
+    }
+    const n=P.numAt.get(r*100+k);
+    if(n){x.textAlign='left';x.textBaseline='top';x.fillStyle=col('--muted');x.font='600 '+Math.round(size*.22)+'px '+LAT;x.fillText(n,px+6,py+5);x.textAlign='center';x.textBaseline='middle';}
+    x.fillStyle=col('--snuff');x.font='600 '+Math.round(size*.46)+'px '+TE;
+    x.fillText(a,px+size/2,py+size*.56,size-12);
+  }
+  x.fillStyle=col('--snuff');x.font='600 34px '+TE;
+  lines.slice(0,2).forEach((t,i)=>x.fillText(t,W/2,1215+i*46,W-100));
+  x.fillStyle=col('--muted');x.font='600 30px '+LAT;x.fillText(location.host||'chitrana.in',W/2,1300);
+  c.toBlob(b=>{
+    if(!b||job!==cardJob) return;
+    cardBlob=b;
+    if(cardUrl) URL.revokeObjectURL(cardUrl);
+    cardUrl=URL.createObjectURL(b);
+    const img=$('#cardImg');img.src=cardUrl;img.hidden=false;
+  },'image/png');
+}
+function saveCard(){
+  const a=document.createElement('a');a.href=cardUrl;a.download='padavinodam.png';
+  document.body.appendChild(a);a.click();a.remove();
+}
+function copyCaption(){
+  try{return navigator.clipboard.writeText(shareText()).then(()=>true,()=>false);}
+  catch(e){return Promise.resolve(false);}
+}
 $('#share').addEventListener('click',async()=>{
-  const text='నేను చిత్రణ పదవినోదం ఆడాను! మీరూ ఆడండి: '+location.origin+location.pathname;
-  try{if(navigator.share) await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#share').textContent='కాపీ అయింది ✓';}}catch(e){}
+  const text=shareText(),note=$('#shareNote');
+  const file=cardBlob&&window.File?new File([cardBlob],'padavinodam.png',{type:'image/png'}):null;
+  const copied=copyCaption();   // some apps keep the picture but drop the caption
+  try{
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text});
+      if(await copied) note.textContent='క్యాప్షన్ కాపీ అయింది. అది కనిపించకపోతే paste చేయండి.';
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError') return;}
+  if(file) saveCard();
+  const ok=await copied;
+  note.textContent=(file?'ఫోటో download అయింది. ':'')+(ok?'క్యాప్షన్ కాపీ అయింది, మీ పోస్ట్‌లో paste చేయండి.':'క్యాప్షన్: '+text);
+});
+$('#saveCard').addEventListener('click',async()=>{
+  if(!cardBlob) return;
+  saveCard();
+  if(await copyCaption()) $('#shareNote').textContent='ఫోటో సేవ్ అయింది, క్యాప్షన్ కాపీ అయింది.';
 });
 
 /* ---------- start page sample ---------- */
