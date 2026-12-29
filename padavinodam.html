@@ -154,11 +154,13 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 16px 40px}
 .msg{min-height:1.5em;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
 .msg.ok{color:var(--ok);font-weight:600}
 .msg.bad{color:var(--bad);font-weight:600}
-.kb{margin-top:10px;display:grid;gap:4px}
-.kb .row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.kb button{min-width:34px;height:36px;padding:0 6px;border:1.5px solid var(--snuff);background:var(--cell);font-family:var(--te);font-weight:600;font-size:1.05rem;border-radius:0}
-.kb button:hover{background:var(--amber-soft)}
-.kb button.wide{min-width:52px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug[hidden]{display:none}
+.sug button{font-family:var(--te);font-weight:600;font-size:1.15rem;padding:2px 14px;border:1.5px solid var(--snuff);border-radius:99px;background:var(--cell);color:var(--snuff);cursor:pointer}
+.sug button.on{background:var(--snuff);color:var(--paper)}
+.thelp{margin:6px 0 0;font-size:.8rem;opacity:.75}
+.thelp,.sug{width:0;min-width:100%}
+@media (min-width:961px){.answer{box-sizing:border-box;width:0;min-width:max(100%,460px)}}
 
 .clues{min-width:0}
 .clues h2{font-family:var(--te-head);font-size:1.25rem;margin:0 0 6px;padding-bottom:4px;border-bottom:3px double var(--snuff)}
@@ -258,7 +260,7 @@ footer a{color:var(--snuff)}
           <ol>
             <li><strong>ఒక్కరే:</strong> మీ సమయాన్ని, మీకు తెల్సిన పదాలని, మీ జ్ఞాపకశక్తినీ మీరే పరీక్షించుకోండి.</li>
             <li><strong>స్నేహితులతో:</strong> లింక్ పంపండి. ఒకరు ఒక పదం రాస్తే, వారి Timer ఆగి, మరొకరి వంతు వస్తుంది. తక్కువ సమయంలో పూర్తి చేసినవారు విజేత!</li>
-            <li>తెలుగు keyboard కోసం ఫోన్ లేదా Laptop లో TE.EN కీబోర్డ్ పెట్టుకోండి.</li>
+            <li>English అక్షరాలతో టైప్ చేయండి, తెలుగు దానంతట అదే వస్తుంది (amma → అమ్మ). తెలుగు కీబోర్డ్ ఉంటే దానితో కూడా రాయవచ్చు.</li>
           </ol>
         </div>
       </div>
@@ -316,11 +318,11 @@ footer a{color:var(--snuff)}
         <div class="answer" id="answer">
           <p class="aclue" id="aclue"></p>
           <div class="arow">
-            <input id="ans" type="text" lang="te" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="తెలుగులో రాయండి…" aria-label="సమాధానం">
+            <input id="ans" type="text" lang="te" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="amma అని రాయండి…" inputmode="text" aria-label="సమాధానం">
             <button type="button" class="btn go" id="check">తనిఖీ</button>
-            <button type="button" class="btn" id="kbToggle" aria-expanded="false">కీబోర్డ్</button>
           </div>
-          <div class="kb" id="kb" hidden></div>
+          <div class="sug" id="sug" hidden></div>
+          <p class="thelp">English అక్షరాలతో రాయండి: <b>amma</b> → అమ్మ. పొడవు: <b>aa</b> ఆ, <b>ee</b> ఈ, <b>oo</b> ఊ · <b>T</b> ట, <b>D</b> డ, <b>L</b> ళ, <b>sh</b> శ · సూచనల కోసం మీరు రాసే అక్షరాలు Google కి వెళ్తాయి <span id="gNote"></span></p>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
         </div>
         <div class="chat" id="chat" hidden>
@@ -1000,6 +1002,174 @@ $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#cha
 document.querySelectorAll('#chatQuick button').forEach(b=>b.addEventListener('click',()=>sendChat(b.textContent)));
 $('#chatToast').addEventListener('click',()=>{$('#chatToast').hidden=true;$('#chat').scrollIntoView({behavior:'smooth',block:'center'});});
 
+/* ---------- type in English letters, get Telugu (like a phone keyboard) ---------- */
+const TL=(()=>{
+  const V={'aa':['ఆ'],'ai':['ఐ'],'au':['ఔ'],'ou':['ఔ','ఓ'],'ae':['ఏ'],'ee':['ఈ','ఏ'],'ii':['ఈ'],'oo':['ఊ','ఓ'],'uu':['ఊ'],
+    'a':['అ','ఆ'],'i':['ఇ','ఈ'],'u':['ఉ','ఊ'],'e':['ఎ','ఏ'],'o':['ఒ','ఓ'],'A':['ఆ'],'I':['ఈ'],'U':['ఊ'],'E':['ఏ'],'O':['ఓ']};
+  const SIGN={'అ':'','ఆ':'ా','ఇ':'ి','ఈ':'ీ','ఉ':'ు','ఊ':'ూ','ఋ':'ృ','ఎ':'ె','ఏ':'ే','ఐ':'ై','ఒ':'ొ','ఓ':'ో','ఔ':'ౌ'};
+  const C={'ksh':['క్ష'],'chh':['ఛ'],'kh':['ఖ'],'gh':['ఘ'],'ch':['చ','ఛ'],'Ch':['ఛ'],'jh':['ఝ'],'jn':['జ్ఞ'],'gn':['జ్ఞ','గ్న'],
+    'Th':['ఠ'],'th':['త','థ','ఠ'],'Dh':['ఢ'],'dh':['ధ','ద','ఢ'],'ph':['ఫ'],'bh':['భ'],'Sh':['ష'],'sh':['శ','ష'],
+    'k':['క'],'q':['క'],'g':['గ'],'c':['చ','క'],'j':['జ'],'z':['జ'],'T':['ట'],'t':['త','ట'],'D':['డ'],'d':['ద','డ'],'N':['ణ'],'n':['న','ణ'],
+    'p':['ప'],'f':['ఫ'],'b':['బ'],'m':['మ'],'y':['య'],'r':['ర'],'L':['ళ'],'l':['ల','ళ'],'v':['వ'],'w':['వ'],'S':['ష','శ'],'s':['స','శ','ష'],'h':['హ'],'x':['క్ష']};
+  const match=(T,s,i)=>{for(let n=3;n>0;n--){const k=s.slice(i,i+n);if(k.length===n&&Object.prototype.hasOwnProperty.call(T,k))return k;}return null;};
+
+  /* each step is a list of [text, how unusual] choices */
+  function steps(s){
+    const out=[];let i=0,afterC=false;
+    while(i<s.length){
+      // క + r + u/i can also mean కృ
+      if(afterC&&(s[i]==='r')&&(s[i+1]==='u'||s[i+1]==='i')){
+        const long=s[i+2]===s[i+1];
+        out.push([['్ర'+SIGN[V[s[i+1]][0]],0],['్ర'+SIGN[V[s[i+1]][1]],1],['ృ',1]]);
+        i+=long?3:2;afterC=false;continue;
+      }
+      if(i===0&&s.startsWith('ru')&&s[2]!=='u'){out.push([['రు',0],['రూ',1],['ఋ',1]]);i+=2;continue;}
+      let k=match(V,s,i);
+      if(k){
+        const list=V[k].map((v,n)=>[afterC?SIGN[v]:v,n]);
+        out.push(list);i+=k.length;afterC=false;continue;
+      }
+      if(s[i]==='M'){out.push([['ం',0]]);i++;afterC=false;continue;}
+      if(s[i]==='H'&&i){out.push([['ః',0]]);i++;afterC=false;continue;}
+      k=match(C,s,i);
+      if(!k){out.push([[s[i],0]]);i++;afterC=false;continue;}
+      const next=match(C,s,i+k.length),join=afterC?'్':'';
+      if(k==='m'||k==='n'){
+        const end=i+1===s.length;
+        if(!afterC&&i&&next&&next!==k&&!/^[yrv]/.test(next)){out.push([['ం',0],[C[k][0]+'్',1]]);i++;continue;}
+        if(!afterC&&i&&end&&k==='m'){out.push([['ం',0],['మ్',2]]);i++;continue;}
+      }
+      out.push(C[k].map((c,n)=>[join+c,n]));i+=k.length;afterC=true;
+    }
+    if(afterC) out.push([['్',0]]);
+    return out;
+  }
+  function variants(word){
+    let beam=[['',0]];
+    for(const st of steps(word)){
+      const next=[];
+      for(const [a,x] of beam) for(const [b,y] of st) next.push([a+b,x+y]);
+      next.sort((p,q)=>p[1]-q[1]);
+      beam=next.slice(0,1500);
+    }
+    return beam.map(x=>x[0]);
+  }
+  /* returns up to 4 Telugu spellings; real words come first */
+  function suggest(text,known){
+    let s=String(text).replace(/[\s\u200B-\u200D]+/g,'');
+    if(!/[A-Za-z]/.test(s)) return [];
+    if(!/[a-z]/.test(s)) s=s.toLowerCase();                    // caps lock
+    s=s.replace(/^[AIUEO]/,c=>c.toLowerCase());                 // auto capital
+    s=s.replace(/[BFGJKPQVWXYZ]/g,c=>c.toLowerCase()).replace(/[^A-Za-z\u0C00-\u0C7F]/g,'').slice(0,30);
+    const parts=s.match(/[A-Za-z]+|[^A-Za-z]+/g)||[];
+    let all=[''];
+    for(const p of parts){
+      const v=/[A-Za-z]/.test(p)?variants(p):[p];
+      const next=[];
+      for(const a of all) for(const b of v){if(next.length<1500)next.push(a+b);}
+      all=next;
+    }
+    const uniq=[...new Set(all)];
+    const real=uniq.filter(w=>known.has(w));
+    return [...new Set(real.slice(0,3).concat(uniq[0],uniq.slice(1,4)))].slice(0,4);
+  }
+  return {suggest};
+})();
+
+let tlWord=null,tlList=[];
+const tlKnown=new Set();
+function knownWords(){
+  if(!tlKnown.size){bank.forEach(w=>tlKnown.add(w.t));}
+  return tlKnown;
+}
+loadGrids().then(a=>{if(a) a.map.forEach((w,t)=>tlKnown.add(t));bank.forEach(w=>tlKnown.add(w.t));});
+/* what the box means in Telugu */
+function typedText(){
+  const v=$('#ans').value;
+  return /[A-Za-z]/.test(v)?(tlWord||''):v;
+}
+function drawSug(){
+  const box=$('#sug');box.textContent='';
+  tlList.forEach(w=>{
+    const b=document.createElement('button');b.type='button';b.textContent=w;
+    if(w===tlWord) b.className='on';
+    b.addEventListener('mousedown',e=>e.preventDefault());   // keeps the typing cursor in the box
+    b.addEventListener('click',()=>{
+      if(!S||S.done||!isMyTurn()||S.solved.has(S.active)) return;
+      tlWord=w;drawSug();useTyped();checkSolve(S.active,true);
+    });
+    box.appendChild(b);
+  });
+  box.hidden=!tlList.length;
+}
+function readBox(){
+  tlList=TL.suggest($('#ans').value,knownWords());
+  tlWord=tlList[0]||null;
+  drawSug();
+}
+/* ---------- phone-like suggestions from Google's typing service (not an official API: our own converter is the backup) ---------- */
+const G_URL='https://inputtools.google.com/request?itc=te-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage&text=';
+const gCache=new Map();
+let gFails=0,gRetryAt=0,gJsonp=false,gSeq=0,gTimer=null,gPending=null;
+function gParse(j){
+  const list=j&&j[0]==='SUCCESS'&&j[1]&&j[1][0]&&j[1][0][1];
+  if(!Array.isArray(list)) throw new Error('bad reply');
+  return list.map(x=>norm(x)).filter(x=>TE_ONLY.test(x));
+}
+function gByScript(url){
+  return new Promise((ok,no)=>{
+    const name='pvG'+(++gSeq),s=document.createElement('script');
+    const end=(f,v)=>{clearTimeout(t);s.remove();window[name]=()=>{};f(v);};
+    const t=setTimeout(()=>end(no,new Error('timeout')),2500);
+    window[name]=j=>end(ok,j);
+    s.onerror=()=>end(no,new Error('blocked'));
+    s.src=url+'&cb='+name;document.head.appendChild(s);
+  });
+}
+async function gAsk(word){
+  if(gCache.has(word)) return gCache.get(word);
+  if(gFails>=3){if(Date.now()<gRetryAt) return null;gFails=0;}
+  const url=G_URL+encodeURIComponent(word);
+  try{
+    let list;
+    if(!gJsonp){
+      const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);
+      try{list=gParse(await (await fetch(url,{signal:ctl.signal,referrerPolicy:'no-referrer'})).json());}
+      catch(e){list=gParse(await gByScript(url));gJsonp=true;}
+      finally{clearTimeout(t);}
+    }else list=gParse(await gByScript(url));
+    gFails=0;gCache.set(word,list);
+    return list;
+  }catch(e){
+    if(++gFails>=3) gRetryAt=Date.now()+60000;
+    return null;
+  }
+}
+/* asks once the player pauses, then swaps in the better suggestions */
+function askGoogle(){
+  clearTimeout(gTimer);gPending=null;
+  const value=$('#ans').value,m=value.trim().match(/^([\u0C00-\u0C7F]*)([A-Za-z]{1,30})$/);
+  if(!m) return;
+  const game=S,i=S.active,mine=tlWord;
+  const run=async()=>{
+    const list=await gAsk(m[2]);
+    const still=()=>S===game&&S.active===i&&$('#ans').value===value&&!S.solved.has(i)&&!S.done&&isMyTurn();
+    if(!list||!list.length||!still()||tlWord!==mine) return;    // typed on, or already picked a spelling
+    const words=list.map(w=>m[1]+w),known=knownWords();
+    const ours=tlList.filter(w=>known.has(w));
+    tlList=[...new Set(words.slice(0,4).concat(ours))].slice(0,5);
+    tlWord=words.find(w=>known.has(w))||words[0];
+    $('#gNote').textContent='✓ Google సూచనలు';
+    drawSug();useTyped();checkSolve(i,false,true);
+  };
+  let done;gPending=new Promise(r=>{done=r;});
+  gTimer=setTimeout(()=>run().then(done,done),180);
+}
+function useTyped(){
+  S.typed[S.active]=split(typedText());
+  refresh();
+}
+
 /* ---------- screens ---------- */
 function show(which){
   for(const id of ['home','lobby','game']) $('#'+id).hidden=(id!==which);
@@ -1359,7 +1529,8 @@ function setActive(i,noFocus){
   }
   setMsg(S.solved.has(i)?'ఈ పదం పూర్తయింది.':(!isMyTurn()?'స్నేహితుడి వంతు కోసం వేచి ఉండండి…':''),'');
   refresh();markClues();
-  if(!noFocus&&!inp.disabled&&$('#kb').hidden) inp.focus({preventScroll:true});
+  tlList=[];tlWord=null;drawSug();
+  if(!noFocus&&!inp.disabled) inp.focus({preventScroll:true});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function setMsg(t,cls){const m=$('#msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'');}
@@ -1367,22 +1538,30 @@ function setMsg(t,cls){const m=$('#msg');m.textContent=t;m.className='msg'+(cls?
 $('#ans').addEventListener('input',()=>{
   if(!S||S.done||!isMyTurn()) return;
   const i=S.active;
-  if(S.solved.has(i)) return;
-  S.typed[i]=split($('#ans').value);
-  refresh();
-  checkSolve(i,false);
+  if(S.solved.has(i)){$('#ans').value=P.entries[i].w.t;return;}
+  $('#gNote').textContent='';
+  readBox();
+  useTyped();
+  checkSolve(i,false,/[A-Za-z]/.test($('#ans').value));
+  askGoogle();
 });
 $('#ans').addEventListener('keydown',ev=>{
-  if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();checkSolve(S.active,true);}
+  if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();checkNow();}
 });
-$('#check').addEventListener('click',()=>checkSolve(S.active,true));
+$('#check').addEventListener('click',()=>checkNow());
+/* waits for a suggestion that is still on its way */
+async function checkNow(){
+  const game=S,i=S.active;
+  if(gPending) await Promise.race([gPending,new Promise(r=>setTimeout(r,1200))]);
+  if(S===game&&S.active===i) checkSolve(i,true);
+}
 
-function checkSolve(i,explicit){
+function checkSolve(i,explicit,quiet){
   const e=P.entries[i],t=S.typed[i];
   if(S.solved.has(i)||!isMyTurn()) return;
   const ok=t.length===e.len&&t.every((x,k)=>x===e.a[k]);
   if(ok){solve(i,false);return;}
-  if(t.length>=e.len||explicit){
+  if((t.length>=e.len&&!quiet)||explicit){
     if(t.length<e.len) setMsg('ఇంకా '+(e.len-t.length)+' అక్షరాలు కావాలి.','');
     else{
       setMsg('ఇది సరైన పదం కాదు. మళ్లీ ప్రయత్నించండి.','bad');
@@ -1394,6 +1573,7 @@ function checkSolve(i,explicit){
 function solve(i,revealed){
   const e=P.entries[i];
   S.solved.add(i);if(revealed) S.revealed.add(i);
+  if(i===S.active){$('#ans').value=e.w.t;tlList=[];tlWord=null;drawSug();}
   S.typed[i]=e.a.slice();
   if(!revealed) setMsg('సరైన పదం! '+e.w.t,'ok');
   refresh();
@@ -1432,6 +1612,7 @@ $('#hint').addEventListener('click',()=>{
   let k=0;while(k<t.length&&k<e.len&&t[k]===e.a[k])k++;
   S.hints++;S.typed[S.active]=e.a.slice(0,k+1);
   $('#ans').value=S.typed[S.active].join('');
+  tlList=[];tlWord=null;drawSug();
   setMsg((k+1)+'వ అక్షరం చూపించాను.','');
   refresh();checkSolve(S.active,false);
 });
@@ -1496,41 +1677,6 @@ $('#share').addEventListener('click',async()=>{
   const text='నేను చిత్రణ పదవినోదం ఆడాను! మీరూ ఆడండి: '+location.origin+location.pathname;
   try{if(navigator.share) await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#share').textContent='కాపీ అయింది ✓';}}catch(e){}
 });
-
-/* ---------- on-screen Telugu keyboard ---------- */
-(function(){
-  const sg=c=>({k:'\u25CC'+c,v:c});
-  const rows=[
-    'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ'.split(' '),
-    ['\u0C3E','\u0C3F','\u0C40','\u0C41','\u0C42','\u0C43','\u0C46','\u0C47','\u0C48','\u0C4A','\u0C4B','\u0C4C','\u0C02','\u0C03','\u0C4D'].map(sg),
-    'క ఖ గ ఘ ఙ చ ఛ జ ఝ ఞ'.split(' '),
-    'ట ఠ డ ఢ ణ త థ ద ధ న'.split(' '),
-    'ప ఫ బ భ మ య ర ల వ శ'.split(' '),
-    'ష స హ ళ ఱ క్ష'.split(' ').concat([{k:'⌫',v:'\b',wide:true}])
-  ];
-  const kb=$('#kb');
-  rows.forEach(r=>{
-    const d=document.createElement('div');d.className='row';
-    r.forEach(x=>{
-      const o=typeof x==='string'?{k:x,v:x}:x;
-      const b=document.createElement('button');b.type='button';b.textContent=o.k;
-      if(o.wide) b.classList.add('wide');
-      b.addEventListener('click',()=>{
-        const inp=$('#ans');if(inp.disabled) return;
-        if(o.v==='\b'){const a=Array.from(inp.value);a.pop();inp.value=a.join('');}
-        else inp.value+=o.v;
-        inp.dispatchEvent(new Event('input',{bubbles:true}));
-      });
-      d.appendChild(b);
-    });
-    kb.appendChild(d);
-  });
-  $('#kbToggle').addEventListener('click',()=>{
-    const open=kb.hidden;kb.hidden=!open;
-    $('#kbToggle').setAttribute('aria-expanded',String(open));
-    $('#ans').inputMode=open?'none':'text';
-  });
-})();
 
 /* ---------- start page sample ---------- */
 (function(){
