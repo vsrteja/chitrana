@@ -177,6 +177,21 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 16px 40px}
 .win{margin-top:30px;background:var(--white);border:2px solid var(--snuff);padding:20px 22px;box-shadow:7px 7px 0 var(--snuff)}
 #cardImg{display:block;width:min(100%,360px);height:auto;margin:0 auto 10px;border:1px solid var(--snuff)}
 #cardImg[hidden]{display:none}
+#bars{margin:8px auto 0;max-width:100%}
+#bars[hidden]{display:none}
+.wrow{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:.8rem}
+.wrow .who{width:66px;display:none}
+#bars.two .who{display:block}
+#barFr{display:none}
+#bars.two #barFr{display:flex}
+.wrow b{font-family:var(--lat);font-weight:600;width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.wbar{flex:1;height:11px;border:1.5px solid var(--snuff);border-radius:99px;background:var(--cell);overflow:hidden;position:relative}
+.wf{position:absolute;left:0;top:0;bottom:0;width:0;background:#6cc4ee;transition:width 1.1s ease}
+.wf svg{position:absolute;top:0;left:0;width:200%;height:100%;animation:wflow 2.4s linear infinite}
+.wf i{position:absolute;right:-5px;top:-3px;width:14px;height:14px;background:#6cc4ee;border-radius:42%;animation:wturn 2s linear infinite}
+.wf.empty i{display:none}
+@keyframes wflow{to{transform:translateX(-50%)}}
+@keyframes wturn{to{transform:rotate(360deg)}}
 .win h2{font-family:var(--te-head);font-size:1.8rem;margin:0 0 4px}
 .win .stats{color:var(--muted);margin:0 0 14px}
 .learn{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:30px}
@@ -317,6 +332,10 @@ footer a{color:var(--snuff)}
     <div class="play">
       <div class="left">
         <div id="gridWrap"><div class="grid" id="grid"></div></div>
+        <div id="bars" hidden>
+          <div class="wrow" id="barMe"><span class="who">మీరు</span><div class="wbar" role="progressbar" aria-label="మీ పురోగతి" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="wf empty"><svg viewBox="0 0 160 11" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q10 0 20 4T40 4T60 4T80 4T100 4T120 4T140 4T160 4V0H0Z" fill="#fff" opacity=".55"/></svg><i></i></span></div><b>0%</b></div>
+          <div class="wrow" id="barFr"><span class="who">స్నేహితుడు</span><div class="wbar" role="progressbar" aria-label="స్నేహితుడి పురోగతి" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="wf empty"><svg viewBox="0 0 160 11" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q10 0 20 4T40 4T60 4T80 4T100 4T120 4T140 4T160 4V0H0Z" fill="#fff" opacity=".55"/></svg><i></i></span></div><b>0%</b></div>
+        </div>
         <div class="answer" id="answer">
           <p class="aclue" id="aclue"></p>
           <div class="arow">
@@ -1353,6 +1372,7 @@ function updateMPUI(){
   $('#p2Name').textContent=!isP1?'మీరు (ఆటగాడు 2)':'స్నేహితుడు (ఆటగాడు 2)';
   $('#p1Sub').textContent=(mpData.p1Count||0)+' పదాలు';
   $('#p2Sub').textContent=(mpData.p2Count||0)+' పదాలు';
+  drawBars();
   $('#clock1').classList.toggle('active',mpData.status==='playing'&&mpData.turn===1);
   $('#clock2').classList.toggle('active',mpData.status==='playing'&&mpData.turn===2);
 
@@ -1464,7 +1484,27 @@ function cellText(r,c){
   for(const x of order){const t=S.typed[x.ei][x.pos];if(t) return {t,done:false};}
   return {t:'',done:false};
 }
+/* ---------- thin water bars under the puzzle ---------- */
+function drawBars(){
+  const box=$('#bars');
+  if(!S||!P){box.hidden=true;return;}
+  box.hidden=false;
+  const w=$('#grid').offsetWidth;if(w) box.style.width=w+'px';
+  const total=P.entries.length,two=!!(mpRoom&&mpData);
+  const mine=two?((mpRole===1?mpData.p1Count:mpData.p2Count)||0):S.solved.size-S.revealed.size;
+  const theirs=two?((mpRole===1?mpData.p2Count:mpData.p1Count)||0):0;
+  box.classList.toggle('two',two);
+  [['#barMe',mine],['#barFr',theirs]].forEach(([id,n])=>{
+    const row=$(id),pc=Math.max(0,Math.min(100,Math.round(n/total*100)));
+    row.querySelector('.wf').style.width=pc+'%';
+    row.querySelector('.wf').classList.toggle('empty',!pc);
+    row.querySelector('b').textContent=pc+'%';
+    row.querySelector('.wbar').setAttribute('aria-valuenow',pc);
+  });
+}
+window.addEventListener('resize',()=>{if(S&&P) drawBars();});
 function refresh(){
+  queueMicrotask(drawBars);
   const e=P.entries[S.active];
   const inAct=new Set(),curK=new Set();
   const typedN=S.typed[S.active].length;
