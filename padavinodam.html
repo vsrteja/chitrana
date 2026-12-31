@@ -192,6 +192,23 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:6px 16px 40px}
 .wf.empty i{display:none}
 @keyframes wflow{to{transform:translateX(-50%)}}
 @keyframes wturn{to{transform:rotate(360deg)}}
+#contrib{background:#fff;border:2px solid var(--snuff);border-radius:6px;padding:14px;margin-top:14px;width:0;min-width:100%;box-sizing:border-box}
+#contrib[hidden]{display:none}
+#contrib h3{margin:0;font-family:var(--te-head)}
+#contrib .cte{margin:4px 0 10px;font-size:.82rem;color:#8a3b12}
+#contrib input{font-family:var(--te);font-size:1rem;padding:8px 10px;border:1.5px solid var(--snuff);border-radius:4px;background:#fff;color:var(--snuff);min-width:0;box-sizing:border-box}
+#contrib input.err{border-color:#c0392b;background:#fdecea}
+.crow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.crow .cw{width:34%}
+.crow .cm{flex:1}
+.crow .sug{width:100%;min-width:0;margin:0}
+.crow .sug[hidden]{display:none}
+#cMore{background:none;border:1px dashed var(--snuff);border-radius:99px;padding:6px 14px;font-family:var(--te);color:var(--snuff);cursor:pointer}
+.cfoot{display:flex;gap:8px;margin-top:10px}
+.cfoot input{flex:1}
+#cNote{margin:8px 0 0;font-size:.9rem;color:#2e6b34;min-height:1.2em}
+#cNote.bad{color:#c0392b}
+.cpriv{margin:4px 0 0;font-size:.72rem;opacity:.7}
 .win h2{font-family:var(--te-head);font-size:1.8rem;margin:0 0 4px}
 .win .stats{color:var(--muted);margin:0 0 14px}
 .learn{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:30px}
@@ -364,6 +381,15 @@ footer a{color:var(--snuff)}
         <h2>నిలువు <small>DOWN</small></h2>
         <ol id="down"></ol>
       </div>
+    </div>
+    <div id="contrib" hidden>
+      <h3>కొత్త పదం పంపండి</h3>
+      <p class="cte"><b>తెలుగులోనే పంపండి</b> · Contribute only in Telugu language</p>
+      <div id="cRows"></div>
+      <button type="button" id="cMore">+ మరో పదం</button>
+      <div class="cfoot"><input id="cName" type="text" maxlength="40" autocomplete="off" placeholder="మీ పేరు (ఇష్టమైతే)" aria-label="మీ పేరు"><button type="button" class="btn" id="cSend">పంపు</button></div>
+      <p id="cNote" role="status" aria-live="polite"></p>
+      <p class="cpriv">పంపిన పదాలు, పేరు చిత్రణకు చేరతాయి. సూచనల కోసం మీరు రాసే అక్షరాలు Google కి వెళ్తాయి.</p>
     </div>
     <div class="win" id="win" hidden>
       <h2 id="winTitle">శభాష్! పజిల్ పూర్తయింది</h2>
@@ -1193,6 +1219,104 @@ function useTyped(){
   S.typed[S.active]=split(typedText());
   refresh();
 }
+
+/* ---------- players send new words; they go to Teja's Google Sheet ---------- */
+const WORDS_URL='https://script.google.com/macros/s/AKfycbyWUzcpbObQCbEx1BQVfG8rsBb9dOB99o-C2IU477EBAIPeKU4d8Z6xCZCBicPVwlnL5w/exec';   /* the Google web app link (ends in /exec). Box stays hidden while empty */
+(()=>{
+  const box=$('#contrib');if(!box||!WORDS_URL) return;
+  box.hidden=false;
+  const rows=$('#cRows'),note=$('#cNote'),send=$('#cSend');
+  const wide=window.matchMedia('(min-width:961px)');
+  const place=()=>wide.matches?$('.play .left').appendChild(box):$('.play').after(box);
+  place();wide.addEventListener('change',place);
+  const TAIL=/[A-Za-z]+$/;
+  const say=(t,bad)=>{note.textContent=t;note.classList.toggle('bad',!!bad);};
+  /* English letters still in a field become Telugu */
+  const finish=inp=>{
+    inp.value=inp.value.replace(/[A-Za-z]+/g,run=>(inp.pick&&inp.pick.run===run&&inp.pick.te)||TL.suggest(run,knownWords())[0]||run);
+    inp.pick=null;
+  };
+  function wire(inp,sug){
+    let timer=null;
+    const draw=(list,run)=>{
+      sug.textContent='';sug.hidden=!list.length;
+      list.forEach((w,n)=>{
+        const b=document.createElement('button');b.type='button';b.textContent=w;
+        if(!n) b.className='on';
+        b.addEventListener('mousedown',e=>e.preventDefault());
+        b.addEventListener('click',()=>{inp.value=inp.value.replace(TAIL,()=>w);inp.pick=null;draw([]);inp.focus();});
+        sug.appendChild(b);
+      });
+      inp.pick=list.length?{run,te:list[0]}:null;
+    };
+    inp.addEventListener('input',()=>{
+      clearTimeout(timer);say('');
+      const typed=inp.value.match(/([A-Za-z]+)([\s,.;!?]+)$/);
+      if(typed){
+        const te=(inp.pick&&inp.pick.run===typed[1]&&inp.pick.te)||TL.suggest(typed[1],knownWords())[0];
+        if(te) inp.value=inp.value.slice(0,typed.index)+te+typed[2];
+        draw([]);return;
+      }
+      const m=inp.value.match(TAIL);
+      if(!m){draw([]);return;}
+      const run=m[0],ours=TL.suggest(run,knownWords());
+      draw(ours,run);
+      timer=setTimeout(async()=>{
+        const g=await gAsk(run);
+        const now=inp.value.match(TAIL);
+        if(g&&g.length&&now&&now[0]===run&&document.activeElement===inp) draw([...new Set(g.slice(0,4).concat(ours))].slice(0,5),run);
+      },180);
+    });
+    inp.addEventListener('blur',()=>{clearTimeout(timer);finish(inp);setTimeout(()=>{if(document.activeElement!==inp) draw([]);},250);});
+    inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      e.preventDefault();finish(inp);draw([]);
+    });
+  }
+  function addRow(){
+    if(rows.children.length>=20){say('ఒకసారి 20 పదాల వరకు మాత్రమే. ముందు ఇవి పంపండి.',true);return null;}
+    const r=document.createElement('div');r.className='crow';
+    r.innerHTML='<input class="cw" type="text" maxlength="30" placeholder="పదం" aria-label="పదం"><input class="cm" type="text" maxlength="150" placeholder="అర్థం" aria-label="అర్థం"><div class="sug" hidden></div>';
+    r.querySelectorAll('input').forEach(i=>{
+      i.lang='te';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');
+      wire(i,r.querySelector('.sug'));
+    });
+    rows.appendChild(r);return r;
+  }
+  addRow();
+  /* keeps the buttons from moving away while being pressed */
+  [$('#cMore'),send].forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+  $('#cMore').addEventListener('click',()=>{const r=addRow();if(r) r.querySelector('.cw').focus();});
+  send.addEventListener('click',async()=>{
+    const words=[];
+    for(const r of rows.children){
+      const a=r.querySelector('.cw'),b=r.querySelector('.cm');finish(a);finish(b);
+      a.classList.remove('err');b.classList.remove('err');
+      if(!a.value.trim()&&!b.value.trim()) continue;
+      const w=norm(a.value),m=b.value.normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+      const fail=(el,t)=>{el.classList.add('err');say(t,true);el.focus();};
+      if(!TE_ONLY.test(w)) return fail(a,'పదాన్ని తెలుగులో మాత్రమే రాయండి (ఒక్క పదం).');
+      if(!/^[\u0C00-\u0C7F]/.test(m)||/[A-Za-z]/.test(m)) return fail(b,'అర్థాన్ని తెలుగులో రాయండి.');
+      if(cleanText(w)!==w) return fail(a,'ఈ పదం పంపలేరు.');
+      if(cleanText(m)!==m) return fail(b,'ఈ పదాలు పంపలేరు.');
+      words.push({w,m});
+    }
+    if(!words.length){say('ముందు ఒక పదం, దాని అర్థం రాయండి.',true);return;}
+    let name=$('#cName').value.trim().slice(0,40);
+    if(cleanText(name)!==name) name='';
+    send.disabled=true;say('పంపుతున్నాం…');
+    try{
+      const res=await fetch(WORDS_URL,{method:'POST',body:JSON.stringify({name,words}),referrerPolicy:'no-referrer'});
+      const j=await res.json();
+      if(!j.ok) throw new Error(j.error||'no');
+      rows.textContent='';addRow();
+      say('ధన్యవాదాలు! '+j.saved+' పదాలు అందాయి 🙏');
+    }catch(e){
+      say('పంపలేకపోయాం. కొంచెం సేపయ్యాక మళ్ళీ ప్రయత్నించండి.',true);
+    }
+    send.disabled=false;
+  });
+})();
 
 /* ---------- screens ---------- */
 function show(which){
